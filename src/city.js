@@ -1,4 +1,4 @@
-// A small, high-tech New York for the portfolio page.
+// A globe that travels from Salem to New York, and then a small, high-tech New York for the portfolio page.
 // A walk with one building at a time. Each one opens the text with the same data-stop name in index.html.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -6,6 +6,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { makeGlobe } from "./globe.js";
 
 const city = document.getElementById("city");
 const canvas = document.getElementById("scene");
@@ -810,10 +811,15 @@ function start() {
   // ---------- the walk ----------
   // One building stands at a time. Next walks down the street and the next one pops up.
   // The last stop shows the whole city, and from then on every building can be opened.
-  const ORDER = ["vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
+  // The first three stops are on the globe.
+  const GLOBE = 3;
+  const ORDER = ["psg", "uni", "me", "vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
   const END = ORDER.length - 1;
   // Each stop: the landmark, then the subject
   const TOPICS = {
+    psg: ["", "PSG College of Technology"],
+    uni: ["", "Columbia University"],
+    me: ["", "About me"],
     vault: ["New York Stock Exchange", "Privacy"],
     mint: ["Times Square", "Language models"],
     library: ["New York Public Library", "Compression"],
@@ -822,7 +828,7 @@ function start() {
     shield: ["Statue of Liberty", "Security"],
     cinema: ["Radio City Music Hall", "Private recommendation"],
     work: ["Guggenheim Museum", "Projects"],
-    about: ["Low Library, Columbia", "About me"],
+    about: ["Low Library, Columbia", "Contact"],
   };
   const $ = (id) => document.getElementById(id);
   const controls = new OrbitControls(camera, canvas);
@@ -834,7 +840,8 @@ function start() {
   controls.maxAzimuthAngle = Math.PI / 4 + 0.75;
   canvas.style.touchAction = "pan-y"; // a vertical swipe still scrolls the page on a phone
   const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
+  const picture = new RenderPass(scene, camera);
+  composer.addPass(picture);
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.55, 0.9));
   composer.addPass(new OutputPass());
 
@@ -844,7 +851,11 @@ function start() {
   let all = false; // true once the whole city is standing
   let move = null;
   const shift = new THREE.Vector2();
-  const current = () => ORDER[Math.max(0, step)];
+  const current = () => ORDER[Math.max(GLOBE, step)];
+  const globe = makeGlobe(city, calm);
+  let where = "globe"; // or "city"
+  let hop = 0;
+  let opened = false;
 
   // Where the camera stands for the current step
   function view() {
@@ -869,12 +880,11 @@ function start() {
       v.fov = 50;
       v.to.set(s.g.position.x, s.height * 0.47, s.g.position.z);
       v.pos.set(0.7, 0, 1).setLength(d).add(v.to).setY(2.7);
-      if (step < 0) v.shift.set(0, 0);
     }
     return v;
   }
   // On the walk, only the current corner has signs. The whole city shows one sign for each building.
-  const shown = ({ position, userData: u }) => (u.far ? !all && step >= 0 && u.id === current() : all) && position.distanceTo(camera.position) > 7;
+  const shown = ({ position, userData: u }) => (u.far ? !all && step >= GLOBE && u.id === current() : all) && position.distanceTo(camera.position) > 7;
   function settle(v) {
     controls.target.copy(v.to);
     camera.position.copy(v.pos);
@@ -883,7 +893,7 @@ function start() {
     camera.setViewOffset(W, H, shift.x, shift.y, W, H);
     camera.lookAt(v.to);
     controls.maxPolarAngle = Math.max(1.38, Math.acos((v.pos.y - v.to.y) / v.pos.distanceTo(v.to)) + 0.01);
-    controls.enabled = true;
+    controls.enabled = where === "city";
   }
   function resize() {
     W = city.clientWidth;
@@ -894,6 +904,7 @@ function start() {
     composer.setPixelRatio(dpr);
     composer.setSize(W, H);
     camera.aspect = W / H;
+    globe.resize(W, H, dpr);
     if (move) move.v = view();
     else settle(view());
   }
@@ -914,29 +925,60 @@ function start() {
       i = 0;
     }
     if (i < 0 || i === step) return;
-    const first = step < 0 && i === 0;
     step = i;
     if (i === END) all = true;
     const id = ORDER[i];
-    const heading = id === "about" || id === "skills" ? `<h3>${TOPICS[id][1]}</h3>` : "";
+    const heading = id === "me" || id === "skills" ? `<h3>${TOPICS[id][1]}</h3>` : "";
     panelBody.innerHTML = heading;
     point(null);
-    panelBody.append(...document.querySelector(`main [data-stop="${id}"]`).cloneNode(true).childNodes);
+    panelBody.append(...document.querySelector(`main [data-stop="${id === "me" ? "about" : id === "about" ? "contact" : id}"]`).cloneNode(true).childNodes);
     panel.hidden = true;
     city.classList.add("open");
     $("topic").textContent = TOPICS[id][1];
-    $("chapter").classList.toggle("on", !first && !calm);
+    $("chapter").classList.toggle("on", !calm);
     $("count").textContent = `${i + 1} of ${END + 1}`;
     $("back").disabled = i === 0;
     $("next").textContent = i === END ? "Start again" : "Next";
     dots.forEach((d, n) => (n === i ? d.setAttribute("aria-current", "step") : d.removeAttribute("aria-current")));
 
+    if (i < GLOBE) {
+      move = null;
+      controls.enabled = false;
+      travel("globe", () => globe.to(id, arrive));
+    } else if (where === "city") walk();
+    else {
+      globe.to("dive");
+      travel("city", walk);
+    }
+  }
+  // Fade out, change between the globe and the city, and fade in
+  function travel(goal, then) {
+    clearTimeout(hop);
+    const change = () => {
+      if (where !== goal) {
+        where = goal;
+        globe.hide();
+        if (goal === "city") settle(view());
+      }
+      canvas.classList.remove("dip");
+      then(goal);
+    };
+    if (where === goal) return change();
+    const wait = calm ? 0 : goal === "city" ? 1000 : 0;
+    hop = setTimeout(() => {
+      canvas.classList.add("dip");
+      hop = setTimeout(change, calm ? 0 : 450);
+    }, wait);
+  }
+  function walk(entered) {
+    const id = current();
+    const first = !!entered;
     const v = view();
     const far = camera.position.distanceTo(v.pos);
     const time = first ? 1 : THREE.MathUtils.clamp(far / 4.2, 1.6, 3);
     move = { t: calm ? 1 : 0, time, from: controls.target.clone(), a: camera.position.clone(), f0: camera.fov, s0: shift.clone(), v, walk: !all && !first };
     controls.enabled = false;
-    ORDER.forEach((k, n) => {
+    ORDER.slice(GLOBE).forEach((k, n) => {
       const s = stops[k];
       const want = all || k === id;
       if (want && !s.want) s.wait = calm ? 0 : all ? time * 0.35 + n * 0.12 : time * 0.55;
@@ -945,7 +987,7 @@ function start() {
     });
   }
   function arrive() {
-    settle(move.v);
+    if (move) settle(move.v);
     move = null;
     $("chapter").classList.remove("on");
     panel.hidden = false;
@@ -970,6 +1012,7 @@ function start() {
     return found.length ? found[0].object.userData.stop : null;
   };
   let down = null;
+  let held = null; // the last place of a pointer that turns the globe
   let over = null;
   // The landmark's name shows only while the mouse is on the building
   function point(id, e) {
@@ -986,15 +1029,22 @@ function start() {
   canvas.addEventListener("pointerdown", (e) => (down = city.classList.contains("loading") ? null : [e.clientX, e.clientY]));
   canvas.addEventListener("pointerup", (e) => {
     if (move || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
-    if (step < 0) return go(0); // the name is on screen: a click starts the walk
+    if (step < 0) return go(0); // the name is on screen: a click starts the journey
+    if (where === "globe") return;
     const id = pick(e);
     if (!id) return;
     if (all) go(ORDER.indexOf(id));
     else go(step + 1); // a click on the building walks on
   });
+  canvas.addEventListener("pointerdown", (e) => (held = where === "globe" ? [e.clientX, e.clientY] : null));
+  for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => (held = null));
   canvas.addEventListener("pointermove", (e) => {
+    if (held) {
+      globe.turn(e.clientX - held[0], e.clientY - held[1]);
+      held = [e.clientX, e.clientY];
+    }
     if (e.pointerType !== "mouse") return;
-    point(move ? null : pick(e), e);
+    point(move || where === "globe" ? null : pick(e), e);
     canvas.classList.toggle("over", !!over || step < 0);
   });
   canvas.addEventListener("pointerleave", () => point(null));
@@ -1015,6 +1065,18 @@ function start() {
     last = now;
     if (!seen || document.hidden || document.querySelector("dialog[open]")) return;
     if (!calm) time += dt;
+    picture.scene = where === "globe" ? globe.scene : scene;
+    picture.camera = where === "globe" ? globe.camera : camera;
+    if (where === "globe") {
+      if (!opened && !city.classList.contains("loading")) {
+        opened = true;
+        if (step < 0) globe.to("name", () => renderer.compileAsync(scene, camera)); // prepare the city meanwhile
+      }
+      globe.frame(dt);
+      composer.render();
+      city.dataset.ready = "true";
+      return;
+    }
     ticks.forEach((f) => f(time + 4));
     for (const [id, s] of Object.entries(stops)) {
       if (s.wait > 0) s.wait -= dt;
@@ -1022,7 +1084,7 @@ function start() {
       const k = s.want ? spring(s.pop) : s.pop * s.pop;
       s.g.visible = k > 0.01;
       s.g.scale.set(0.7 + 0.3 * k, Math.max(0.01, k), 0.7 + 0.3 * k);
-      s.lift += ((id === over || (step >= 0 && step < END && id === current()) ? 1 : 0) - s.lift) * Math.min(1, dt * 9);
+      s.lift += ((id === over || (step >= GLOBE && step < END && id === current()) ? 1 : 0) - s.lift) * Math.min(1, dt * 9);
       s.ring.material.opacity = s.lift;
     }
     for (const p of posts) {

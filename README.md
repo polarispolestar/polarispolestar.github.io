@@ -10,8 +10,8 @@ It is a single page. There is nothing to install or build, except for the 3D cit
 | `style.css` | Colors and layout |
 | `intro.js` | The opening, where the name lights up |
 | `stories.js` | Opens a story on top of the page |
-| `src/city.js` | Source of the 3D city |
-| `city.js` | Built version of the 3D city |
+| `src/` | Source of the globe and the 3D city |
+| `city.js` | Built version of the globe and the city |
 | `papers/`, `images/` | PDFs and pictures |
 
 ## After a change
@@ -21,11 +21,11 @@ Browsers keep saved copies of the scripts and styles. After editing one, change 
 ## Add a story
 
 1. Copy a `<dialog class="story">` block in `index.html` and give it a new `id`, such as `story-my-topic`.
-2. Link to it with `<a href="#story-my-topic">Read the story</a>`.
+2. Link to it with `<a href="#story-my-topic">Learn more</a>`.
 
 ## Change the 3D city
 
-The city uses [three.js](https://threejs.org) (MIT licence). After a change to `src/city.js`, build it again:
+The city uses [three.js](https://threejs.org) (MIT licence). After a change in `src/`, build it again. The map is from [Natural Earth](https://www.naturalearthdata.com) (public domain).
 
 ```bash
 npm install three esbuild
