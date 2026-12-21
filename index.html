@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amitha Raj</title>
+<meta name="description" content="Amitha Raj's AI research, projects, experience and skills.">
+<meta property="og:title" content="Amitha Raj">
+<meta property="og:description" content="Amitha Raj's AI research, projects, experience and skills.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=faf554b8">
+</head>
+<body class="night" id="top">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<span class="social"><a href="#research">Research</a><i aria-hidden="true">|</i><a href="#projects">Projects</a><i aria-hidden="true">|</i><a href="https://www.linkedin.com/in/alr07">LinkedIn</a><i aria-hidden="true">|</i><a href="https://github.com/polarispolestar">GitHub</a></span>
+</div></nav>
+<div class="city" id="city">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="intro"><h1>Amitha Raj</h1></div>
+<div class="chapter" id="chapter" aria-hidden="true"><strong id="topic"></strong></div>
+<div class="spot" id="spot" aria-hidden="true" hidden></div>
+<div class="panel" id="panel" role="region" aria-live="polite" aria-label="Current stop" tabindex="-1" hidden><div id="panel-body"></div></div>
+<div class="steps" role="group" aria-label="Stops"><button type="button" id="back">Back</button><span id="count"></span><div id="dots"></div><button type="button" class="go" id="next">Next</button></div>
+</div>
+<script src="/intro.js?v=e30421ac"></script>
+<main id="main" class="wrap">
+<section><h2>About me</h2>
+<article class="about" data-stop="about"><p>Behind every neural network there is some beautiful math. Probability describes what a model does not know. Optimization is how it learns. Linear algebra holds it all together.</p><p>The research on this page starts from there and asks practical questions. Can a model learn from data it never sees? How much accuracy does privacy cost? What happens when someone tries to fool it?</p><p>I work on these questions as a master's student in Artificial Intelligence at Columbia University, New York. Good answers usually come from a clear idea, a fair experiment and a few good arguments with teammates. If one of these questions interests you too, say hello.</p></article>
+</section>
+<section id="education" class="timeline"><h2>Education</h2>
+<div class="row"><div class="when">2026 – 2027</div><div><h3>MS, Artificial Intelligence</h3><p class="where">Columbia University, New York</p></div></div>
+<div class="row"><div class="when">2022 – 2026</div><div><h3>BE, Computer Science and Engineering (AI and ML)</h3><p class="where">PSG College of Technology, Coimbatore, India</p></div></div>
+</section>
+<section id="skills"><h2>Skills</h2>
+<div data-stop="skills"><p class="lead">These are the methods I carry from one project to the next.</p><div class="row"><div class="when">Statistics</div><div>Hypothesis testing, bootstrap confidence intervals, correlation analysis, ablation studies</div></div><div class="row"><div class="when">Predictive modeling</div><div>LASSO feature selection, Random Forests, PCA, latent variable and mixture models</div></div><div class="row"><div class="when">Time series and signals</div><div>Wavelet denoising, signal processing, RNN and LSTM sequence models, Transformers</div></div><div class="row"><div class="when">Decisions and optimization</div><div>Reinforcement learning (PPO), Markov decision processes, multi-objective ranking</div></div><div class="row"><div class="when">Programming and data</div><div>Python, R, SQL, C, Java, PyTorch, TensorFlow, Scikit-learn</div></div></div></section>
+<section id="experience" class="timeline"><h2>Experience</h2>
+<div class="row"><div class="when">May – Aug 2026</div><div><h3>AI Research Intern</h3><p class="where">Raster Images Private Ltd, Salem, India</p><p>Developed a neonatal digital-twin framework, including oxygen signal processing, denoising and risk prediction.</p></div></div>
+<div class="row"><div class="when">Dec 2025 – May 2026</div><div><h3>AI Intern</h3><p class="where">Swelect Energy Systems Limited, Chennai, India</p><p>Led the design, development and integration of the first AI systems at this publicly traded company.</p></div></div>
+<div class="row"><div class="when">Dec 2024 – Sep 2025</div><div><h3>Machine Learning Intern</h3><p class="where">MG Health Tech Inc, Austin, Texas</p><p>Built an audio processing and Random Forest pipeline for early clinical assessment, and an LLM summarizer.</p></div></div>
+<div class="row"><div class="when">May – Nov 2024</div><div><h3>Machine Learning Intern</h3><p class="where">SCloudIn Software Solution Pvt Ltd, Bangalore, India</p><p>Built a chatbot in Python and Flask that recognizes what a user is asking for.</p></div></div>
+</section>
+<section id="research"><h2>Research</h2><div class="stops">
+<article class="stop" id="mint" data-stop="mint"><p class="lead">Next, language. A good answer often depends on a good prompt.</p><p class="meta">Language models</p><h3>Teaching a model to write its own prompts</h3><p class="where">MINT. IEEE NMITCON, 2025</p><p class="figure"><strong>34.2 vs 29.5</strong> BLEU score against the strongest baseline</p><p>MINT reads a task and a goal, then writes a prompt to match. It improves with feedback from people.</p><p class="tech"><strong>Technology</strong> Meta-learning, human feedback (RLHF), PyTorch, Hugging Face Transformers</p><p class="links"><a class="button" href="#story-models-that-write-prompts">Read the story</a> <a href="/papers/mint.pdf">Paper (PDF)</a> <a href="https://doi.org/10.1109/nmitcon65824.2025.11187478">IEEE Xplore</a></p></article>
+<article class="stop" id="cinema" data-stop="cinema"><p class="lead">This paper brings privacy back, now for recommendations.</p><p class="meta">Private recommendation</p><h3>Good recommendations without collecting everyone's data</h3><p class="where">FedHyperGNN. IEEE NMITCON, 2026</p><p class="figure"><strong>0.499</strong> average attack success, where 0.5 is guessing</p><p>The model learns which films people like while their history stays on their own device. It also ranked films better than the four models we compared it with.</p><p class="tech"><strong>Technology</strong> Federated learning, hypergraph neural networks, differential privacy, PyTorch Geometric</p><p class="links"><a class="button" href="#story-private-recommendations">Read the story</a> <a href="/papers/fedhypergnn.pdf">Paper (PDF)</a> <a href="https://doi.org/10.1109/nmitcon70171.2026.11754365">IEEE Xplore</a></p></article>
+<article class="stop" id="market" data-stop="market"><p class="lead">In 2026 my work turned to decisions. This one is about what to sell where.</p><p class="meta">Recommendation</p><h3>What should an online seller launch in a new country?</h3><p class="where">CAT-SR. ICCT-SD, 2026</p><p class="figure"><strong>9.8M parameters</strong> about five times smaller than CrossGR</p><p>A small Transformer uses sales in one country to suggest products for another. It trades some accuracy for speed and for less obvious ideas.</p><p class="tech"><strong>Technology</strong> Transformer with market-specific attention, multi-task learning</p><p class="links"><a class="button" href="#story-selling-in-a-new-country">Read the story</a> <a href="/papers/cat-sr.pdf">Paper (PDF)</a></p></article>
+<article class="stop" id="shield" data-stop="shield"><p class="lead">A model also has to hold up when someone tries to fool it.</p><p class="meta">Security</p><h3>A defense that knows when to stop</h3><p class="where">Best Paper, First Prize. PSG Research Conclave, 2026</p><p class="figure"><strong>94.0% vs 28.97%</strong> accuracy under the DeepFool attack, against the best fixed defense</p><p>An agent cleans up a medical image only when it needs it. It was weaker than a trained defense against PGD and BIM attacks.</p><p class="tech"><strong>Technology</strong> Reinforcement learning (PPO), EfficientNet, PyTorch, Stable-Baselines3</p><p class="links"><a class="button" href="#story-defense-that-knows-when-to-stop">Read the story</a> <a href="/papers/dynamic-defense.pdf">Paper (PDF)</a></p></article>
+<article class="stop" id="library" data-stop="library"><p class="lead">The same year, I worked on the size of text itself.</p><p class="meta">Compression</p><h3>Can neural networks shrink text?</h3><p class="where">HyNeSt. IEEE ICCCNT, 2025</p><p class="figure"><strong>35% of the original size</strong> with the best of four methods</p><p>We paired neural networks with classic compression. The Transformer gave the smallest files, and it was also the slowest.</p><p class="tech"><strong>Technology</strong> Autoencoders, Transformers, Huffman and arithmetic coding, TensorFlow</p><p class="links"><a class="button" href="#story-compressing-text-with-neural-networks">Read the story</a> <a href="/papers/hynest.pdf">Paper (PDF)</a></p></article>
+<article class="stop" id="vault" data-stop="vault"><p class="lead">The first stop is privacy. Can a model be useful and still protect the data behind it?</p><p class="meta">Privacy</p><h3>What does privacy cost a machine learning model?</h3><p class="where">Privacy-preserving machine learning. IEEE ICDSCNC, 2024</p><p class="figure"><strong>0.93 vs 0.82</strong> accuracy with differential privacy and with encryption</p><p>We protected the data behind a model in two ways, then attacked each one to see how well it held up.</p><p class="tech"><strong>Technology</strong> Homomorphic encryption (SEAL), differential privacy (Diffprivlib), PostgreSQL</p><p class="links"><a class="button" href="#story-what-privacy-costs">Read the story</a> <a href="/papers/privacy-ml.pdf">Paper (PDF)</a> <a href="https://doi.org/10.1109/icdscnc62492.2024.10939481">IEEE Xplore</a></p></article>
+</div></section>
+<section id="white-papers"><h2>White papers</h2><div class="stops">
+<article class="stop"><h3>Teaching neural networks to follow logic</h3><p class="where">Neuro-Symbolic Planning. Survey, 2025</p><p>A survey of the ways to combine neural networks with logical reasoning, for robots and language.</p><p class="links"><a class="button" href="#story-logic-and-neural-networks">Read the story</a> <a href="/papers/neuro-symbolic.pdf">Paper (PDF)</a></p></article>
+<article class="stop"><h3>Cleaning noisy images with a small neural network</h3><p class="where">Image Denoising using Autoencoders. 2024</p><p>A small network that removes noise from pictures. It brings back the shapes, but loses fine detail.</p><p class="links"><a class="button" href="#story-cleaning-noisy-images">Read the story</a> <a href="/papers/image-denoising.pdf">Paper (PDF)</a></p></article>
+<article class="stop"><h3>Finding hidden groups in data</h3><p class="where">Mixtures of Latent Variable Models. 2023</p><p>A short guide to the models that look for causes we cannot measure directly.</p><p class="links"><a class="button" href="#story-finding-hidden-groups">Read the story</a> <a href="/papers/latent-variable-models.pdf">Paper (PDF)</a></p></article>
+</div></section>
+<section id="projects"><h2>Projects</h2>
+<div class="panel-only" data-stop="work"><p class="meta">Projects</p><h3>Things I have built</h3><ul><li><a href="#story-agroai">AgroAI</a></li><li><a href="#story-api-sentinel">API Sentinel</a></li><li><a href="#story-image-recognition">Novel Image Recognition</a></li><li><a href="#story-adaptive-defense">Adaptive Defense</a></li><li><a href="#story-skillgate">SkillGate</a></li><li><a href="#story-food-security">Food Security DApp</a></li><li><a href="#story-p2p-blockchain">P2P Blockchain</a></li><li><a href="#story-accident-rescue">Accident Rescue System</a></li><li><a href="#story-alphahype">AlphaHype</a></li><li><a href="#story-respiratory-sound">Respiratory Sound Features</a></li></ul></div>
+<div class="stops">
+<article class="stop"><h3>AgroAI</h3><p class="where">Founder. Social agriculture platform</p><p>A web platform for Tamil-speaking farmers. They can upload a crop photo to check for disease, ask a Tamil assistant for advice, plan tasks and see the weather.</p><p class="tech"><strong>Technology</strong> React, TypeScript, Supabase, Google Gemini</p><p class="links"><a class="button" href="#story-agroai">Read the story</a> <a href="https://agroai-ten.vercel.app">Live app</a></p></article>
+<article class="stop"><h3>API Sentinel</h3><p class="where">Team course project. Columbia University, Fall 2026</p><p>Finds API changes that can break existing apps, and proves each one with a test. I built the memory and agent part.</p><p class="tech"><strong>Technology</strong> Python, LLM agents, retrieval (RAG), GPT-4.1</p><p class="links"><a class="button" href="#story-api-sentinel">Read the story</a> <a href="https://github.com/akankshadhar2/api-sentinel">GitHub</a></p></article>
+<article class="stop"><h3>Novel Image Recognition</h3><p class="where">Team course project. Neural networks and deep learning, 2026</p><p>Names 87 species of birds, dogs and reptiles, and says so when an image shows something it has never seen. I built the classifier and the novelty check on my branch.</p><p class="tech"><strong>Technology</strong> PyTorch, SigLIP 2, BioCLIP</p><p class="links"><a class="button" href="#story-image-recognition">Read the story</a> <span class="where">Private code</span></p></article>
+<article class="stop"><h3>Adaptive Defense</h3><p class="where">Team project. Code for the security research, 2026</p><p>Trains an agent to choose a defense for each medical image, then tests it against attacks.</p><p class="tech"><strong>Technology</strong> Python, PyTorch, reinforcement learning (DQN)</p><p class="links"><a class="button" href="#story-adaptive-defense">Read the story</a> <a href="https://github.com/EgoisticPotato/PW-II">GitHub</a></p></article>
+<article class="stop"><h3>SkillGate</h3><p class="where">Personal project, 2026</p><p>A Chrome extension that covers distracting sites with a short lesson and a timed question. A correct answer unlocks the site for a few minutes.</p><p class="tech"><strong>Technology</strong> JavaScript, Chrome built-in AI, Claude API</p><p class="links"><a class="button" href="#story-skillgate">Read the story</a> <a href="https://github.com/polarispolestar/skillgate-extension">GitHub</a></p></article>
+<article class="stop"><h3>Food Security DApp</h3><p class="where">Personal project</p><p>Tracks a batch of food from the farmer to the consumer. A smart contract stores each step on a blockchain.</p><p class="tech"><strong>Technology</strong> Solidity, Truffle, React, web3.js</p><p class="links"><a class="button" href="#story-food-security">Read the story</a> <a href="https://github.com/polarispolestar/food-security-dapp">GitHub</a></p></article>
+<article class="stop"><h3>P2P Blockchain</h3><p class="where">Personal project, 2025</p><p>A small blockchain network that runs on one computer. Nodes mine blocks, connect to each other and agree on the longest valid chain.</p><p class="tech"><strong>Technology</strong> Python, Flask, JavaScript</p><p class="links"><a class="button" href="#story-p2p-blockchain">Read the story</a> <a href="https://github.com/polarispolestar/p2p-blockchain">GitHub</a></p></article>
+<article class="stop"><h3>Accident Rescue System</h3><p class="where">Team project</p><p>A mobile app design for emergencies. It keeps a user's medical, vehicle, insurance and contact details in one place.</p><p class="tech"><strong>Technology</strong> Flutter, Dart, Firebase</p><p class="links"><a class="button" href="#story-accident-rescue">Read the story</a> <span class="where">Private code</span></p></article>
+<article class="stop"><h3>AlphaHype</h3><p class="where">Emerging Innovators hackathon, 2024. Team project, winner</p><p>A platform that helps artisans sell their products online, with a model that suggests a product type from its details.</p><p class="tech"><strong>Technology</strong> Python, Scikit-learn, Anvil</p><p class="links"><a class="button" href="#story-alphahype">Read the story</a> <span class="where">Private code</span></p></article>
+<article class="stop"><h3>Respiratory Sound Features</h3><p class="where">Personal project</p><p>Turns recordings of breathing sounds into a table of audio features that can be used to train a classifier.</p><p class="tech"><strong>Technology</strong> Python, librosa</p><p class="links"><a class="button" href="#story-respiratory-sound">Read the story</a> <span class="where">Private code</span></p></article>
+</div></section>
+</main>
+<dialog class="story" id="story-private-recommendations" aria-labelledby="title-private-recommendations"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Privacy</p>
+<h2 class="title" id="title-private-recommendations">Good recommendations without collecting everyone's data</h2>
+<p class="sum">Our model learns what people like while their viewing history stays on their own device.</p>
+<div class="prose">
+<p>A recommendation system usually needs a central copy of what everyone watched, bought or rated. That copy is useful, but it is also a privacy risk. We wanted to know whether a system could give good suggestions without it.</p>
+<h3>The idea</h3>
+<p>We combined three things:</p>
+<ul>
+<li><strong>Federated learning.</strong> Each device or group trains on its own data. Only model updates are shared.</li>
+<li><strong>Hypergraphs.</strong> A normal graph links one person to one film. A hypergraph can link many at once, such as every film a person rated highly in the same week.</li>
+<li><strong>Differential privacy.</strong> We add carefully measured noise, so that no single person's data stands out.</li>
+</ul>
+<h3>What we found</h3>
+<p>We tested on MovieLens, a public set of film ratings. A score of 0.5 in the attack column means an attacker does no better than guessing.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Model</th><th scope="col">Ranking quality (NDCG@10)</th><th scope="col">Average attack success</th></tr></thead><tbody><tr><td>Matrix factorization (NMF)</td><td>0.417</td><td>0.664</td></tr><tr><td>PrivFedRec</td><td>0.428</td><td>0.589</td></tr><tr class="best"><td>FedHyperGNN</td><td>0.451</td><td>0.499</td></tr></tbody></table></div>
+
+<p>Our model ranked films better and also leaked less. It needed only 2.9% more communication than the simple baseline.</p>
+<h3>What to keep in mind</h3>
+<p>We used a small dataset: 200 active users and 1,500 films. Real services are far larger, and a production version would also need full cryptographic protection for the shared updates.</p>
+<aside><h3>About the paper</h3><p><cite>FedHyperGNN: Temporal Hypergraph Neural Networks for Privacy-Preserving Federated Recommendation Systems</cite>. IEEE NMITCON, 2026.</p><p>By Richard Samuel D, Arun U S and Amitha Lakshmi Raj.</p><p class="links"><a class="button" href="/papers/fedhypergnn.pdf">Read the paper (PDF)</a> <a href="https://doi.org/10.1109/nmitcon70171.2026.11754365">View on IEEE Xplore</a></p><p class="notice">© 2026 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses.</p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-selling-in-a-new-country" aria-labelledby="title-selling-in-a-new-country"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Recommendation</p>
+<h2 class="title" id="title-selling-in-a-new-country">What should an online seller launch in a new country?</h2>
+<p class="sum">We built a small model that uses sales patterns in one country to suggest products for another.</p>
+<div class="prose">
+<p>Most recommendation systems help shoppers. Sellers have a different question: what should I stock in a market where I have no sales history?</p>
+<h3>The idea</h3>
+<p>CAT-SR is a Transformer, the same family of model behind modern language tools. It learns from purchases in the United States and adapts to the United Kingdom. It also does two things that matter to a seller:</p>
+<ul>
+<li>It scores each product on five business factors, including competitiveness, sales speed and stock health.</li>
+<li>It deliberately favors less obvious products, so the list is not only bestsellers.</li>
+</ul>
+<h3>What we found</h3>
+<p>HR@10 is how often the right product appears in the top ten suggestions.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Model</th><th scope="col">HR@10</th><th scope="col">Parameters</th><th scope="col">Time per user on a CPU</th></tr></thead><tbody><tr><td>CrossGR</td><td>63.0%</td><td>52M</td><td>1,890 ms</td></tr><tr><td>SASRec</td><td>60.8%</td><td>18M</td><td>950 ms</td></tr><tr class="best"><td>CAT-SR</td><td>45.05%</td><td>9.8M</td><td>487 ms</td></tr></tbody></table></div>
+
+<p>Our model was not the most accurate. It was about five times smaller than CrossGR and almost four times faster, so it can run without a graphics card.</p>
+<p>The preference for less obvious products costs a little accuracy. Without it, HR@10 rose to 46.2%, but the suggestions covered 8.4% of the catalog instead of 27.3%.</p>
+<h3>What to keep in mind</h3>
+<p>The data covers electronics in two countries from 2014 to 2018. Shopping habits have changed since then, and we have not tested the model with live sellers.</p>
+<aside><h3>About the paper</h3><p><cite>CAT-SR: Cross-Market Attention Transfer for Seller Recommendations</cite>. ICCT-SD, 2026.</p><p>By Sudha Sadasivam G, Richard Samuel D, Arun U S, Mehul Dinesh, Amitha Lakshmi Raj and Haziq M.</p><p class="links"><a class="button" href="/papers/cat-sr.pdf">Read the paper (PDF)</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-defense-that-knows-when-to-stop" aria-labelledby="title-defense-that-knows-when-to-stop"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">AI security</p>
+<h2 class="title" id="title-defense-that-knows-when-to-stop">A defense that knows when to stop</h2>
+<p class="sum">Tiny changes to a medical image can fool an AI model. We trained an agent to clean up the image, but only when it needs it.</p>
+<div class="prose">
+<p>An attacker can change an image so slightly that a person sees no difference, yet an AI model gives the wrong answer. In medical imaging, that is a serious problem.</p>
+<p>The common fix is to apply the same filter to every image. This has a cost: it can also damage images that were fine.</p>
+<h3>The idea</h3>
+<p>We trained an agent with reinforcement learning, which means learning by trial and reward. For each ultrasound image, the agent chooses a step such as compressing the image or reducing its color depth. It can take up to five steps, or stop at once if the image looks clean.</p>
+<h3>What we found</h3>
+<div class="scroll"><table><thead><tr><th scope="col">Test</th><th scope="col">Best fixed defense</th><th scope="col">Our agent</th></tr></thead><tbody><tr><td>DeepFool attack</td><td>28.97%</td><td>94.00%</td></tr><tr><td>CW attack</td><td>82.70%</td><td>94.60%</td></tr><tr><td>PGD attack</td><td>73.96%</td><td>70.40%</td></tr><tr><td>BIM attack</td><td>73.63%</td><td>66.40%</td></tr></tbody></table></div>
+
+<p>The agent was much stronger against DeepFool and CW, which make very precise changes. It was weaker against PGD and BIM, where a model trained on those attacks still did better.</p>
+<p>It also learned different habits for different attacks. It used compression for the precise ones and lower color depth for the others, and it took fewer than 2.5 steps on average.</p>
+<h3>What to keep in mind</h3>
+<p>We tested one type of image and one classifier, with 500 samples for each attack. This is research, not a tool ready for clinical use.</p>
+<aside><h3>About the paper</h3><p><cite>Reinforcement Learning Based Framework for Dynamic Defense in Adversarial Environments</cite>. PSG Research Conclave, 2026. Best Paper, First Prize (Transformative Innovation in Computing).</p><p>By Richard Samuel D, Arun U S, Amitha Lakshmi Raj, Mehul Dinesh and G Sudha Sadasivam.</p><p class="links"><a class="button" href="/papers/dynamic-defense.pdf">Read the paper (PDF)</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-compressing-text-with-neural-networks" aria-labelledby="title-compressing-text-with-neural-networks"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Compression</p>
+<h2 class="title" id="title-compressing-text-with-neural-networks">Can neural networks shrink text?</h2>
+<p class="sum">We compared four ways to combine neural networks with classic compression. The best result was also the slowest.</p>
+<div class="prose">
+<p>Compression works by spotting patterns. Classic methods count how often each symbol appears. Neural networks can go further and predict what comes next. We tested what happens when the two work together.</p>
+<h3>The idea</h3>
+<p>We compared four combinations on WikiText-2, a set of Wikipedia articles. Two use a network to squeeze the text into a smaller form. The other two use a language model to predict the next symbol, then store only what the prediction missed.</p>
+<h3>What we found</h3>
+<p>Size is the compressed file as a share of the original, so lower is better.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Method</th><th scope="col">Size</th><th scope="col">Bit errors per 1,000</th><th scope="col">Encoding time</th></tr></thead><tbody><tr><td>Autoencoder + Huffman coding</td><td>0.42</td><td>2.1</td><td>1.2 s</td></tr><tr><td>PCA + variational autoencoder</td><td>0.40</td><td>1.8</td><td>1.8 s</td></tr><tr class="best"><td>Transformer + arithmetic coding</td><td>0.35</td><td>0.8</td><td>3.5 s</td></tr><tr><td>Pre-trained model + arithmetic coding</td><td>0.36</td><td>0.9</td><td>2.8 s</td></tr></tbody></table></div>
+
+<p>The Transformer gave the smallest files and the fewest errors. It also took almost three times as long as the simplest method.</p>
+<p>Starting from a pre-trained model came close to the best result in less time, which makes it a sensible middle choice.</p>
+<h3>What to keep in mind</h3>
+<p>The right method depends on the job. An archive can wait for a smaller file. A phone or sensor may prefer the faster method. We used one fairly small English dataset, so other kinds of text may behave differently.</p>
+<aside><h3>About the paper</h3><p><cite>HyNeSt: Evaluating Hybrid Neural-Statistical Compression Methods for Large-Scale Text Datasets</cite>. IEEE ICCCNT, 2025.</p><p>By Amitha Lakshmi Raj and Arun U S.</p><p class="links"><a class="button" href="/papers/hynest.pdf">Read the paper (PDF)</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-models-that-write-prompts" aria-labelledby="title-models-that-write-prompts"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Language models</p>
+<h2 class="title" id="title-models-that-write-prompts">Teaching a model to write its own prompts</h2>
+<p class="sum">Writing good prompts by hand is slow. MINT learns to write them from a task and a goal.</p>
+<div class="prose">
+<p>The answer you get from a language model depends heavily on how you ask. People spend a lot of time adjusting prompts, and a prompt that works for one task often fails on the next.</p>
+<h3>The idea</h3>
+<p>MINT takes three inputs: the task, the goal and the type of content. It then writes a prompt to match. The same task leads to different prompts for different goals:</p>
+<ul>
+<li><strong>Inform:</strong> ask for a factual overview in a neutral tone.</li>
+<li><strong>Persuade:</strong> ask for a strong case with a call to action.</li>
+<li><strong>Entertain:</strong> ask for something playful and surprising.</li>
+</ul>
+<p>It uses meta-learning, which means learning how to adapt quickly to a new task. It then improves using feedback from people.</p>
+<h3>What we found</h3>
+<p>BLEU and ROUGE-L measure how closely generated text matches a reference text. Higher is better.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Method</th><th scope="col">BLEU</th><th scope="col">ROUGE-L</th></tr></thead><tbody><tr><td>Static prompt</td><td>22.3</td><td>30.9</td></tr><tr><td>Strongest baseline</td><td>29.5</td><td>38.1</td></tr><tr class="best"><td>MINT</td><td>34.2</td><td>42.8</td></tr></tbody></table></div>
+
+<p>Meta-learning made a clear difference. With it, people rated how personal the text felt at 4.26 out of 5, compared with 3.84 without it.</p>
+<h3>What to keep in mind</h3>
+<p>The extra training makes MINT more expensive to run. It also needs a clear task description, and it may do worse on tasks that are very different from its training data.</p>
+<aside><h3>About the paper</h3><p><cite>MINT: Meta-Learning for Intelligent Prompt Creation</cite>. IEEE NMITCON, 2025.</p><p>By Amitha Lakshmi Raj and Mehul Dinesh.</p><p class="links"><a class="button" href="/papers/mint.pdf">Read the paper (PDF)</a> <a href="https://doi.org/10.1109/nmitcon65824.2025.11187478">View on IEEE Xplore</a></p><p class="notice">© 2025 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses.</p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-what-privacy-costs" aria-labelledby="title-what-privacy-costs"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Privacy</p>
+<h2 class="title" id="title-what-privacy-costs">What does privacy cost a machine learning model?</h2>
+<p class="sum">We compared ways to protect the data behind a model, then attacked the models to see how well they held up.</p>
+<div class="prose">
+<p>Hospitals and banks want to use machine learning on sensitive records. Several methods can protect that data, but protection usually lowers accuracy. We measured how much, and then tested each method under attack.</p>
+<h3>The idea</h3>
+<p>We looked at two kinds of protection:</p>
+<ul>
+<li><strong>Homomorphic encryption</strong> lets a computer work on data while it stays encrypted.</li>
+<li><strong>Differential privacy</strong> adds measured noise, so that no single record can be picked out.</li>
+</ul>
+<p>We then tried three attacks: copying the model through repeated questions, hiding a secret trigger in it, and flooding it with junk data.</p>
+<h3>What we found</h3>
+<div class="scroll"><table><thead><tr><th scope="col">Accuracy</th><th scope="col">Homomorphic encryption</th><th scope="col">Differential privacy</th></tr></thead><tbody><tr><td>Before any attack</td><td>0.82</td><td>0.93</td></tr><tr><td>After a hidden trigger</td><td>0.80</td><td>0.88</td></tr><tr><td>After junk data</td><td>0.74</td><td>0.86</td></tr></tbody></table></div>
+
+<p>Differential privacy kept higher accuracy in every test. Junk data did the most damage to both methods.</p>
+<p>The hidden trigger rarely worked. Checking and cleaning input data is a simple defense that helps with both of these attacks.</p>
+<h3>What to keep in mind</h3>
+<p>The two methods were tested on different amounts of data, so the table is a guide and not a direct contest. The right choice also depends on what you need to protect and from whom.</p>
+<aside><h3>About the paper</h3><p><cite>Enhancing the Resilience of Privacy-Preserving Machine Learning using Adversarial Techniques</cite>. IEEE ICDSCNC, 2024.</p><p>By Aaditya Rengarajan, Lohith Senthilkumar, Amitha Lakshmi Raj and Arun U S.</p><p class="links"><a class="button" href="/papers/privacy-ml.pdf">Read the paper (PDF)</a> <a href="https://doi.org/10.1109/icdscnc62492.2024.10939481">View on IEEE Xplore</a></p><p class="notice">© 2024 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses.</p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-logic-and-neural-networks" aria-labelledby="title-logic-and-neural-networks"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Reasoning</p>
+<h2 class="title" id="title-logic-and-neural-networks">Teaching neural networks to follow logic</h2>
+<p class="sum">Neural networks are good at spotting patterns. Logic is good at clear reasoning. We surveyed the ways to combine them.</p>
+<div class="prose">
+<p>A neural network can recognize a cup in a photo, but it struggles to explain its reasoning. A system built on logical rules can explain every step, but it breaks when the world is messy. Neuro-symbolic AI tries to get the best of both.</p>
+<p>This paper is a survey. We read and compared the work of other researchers, and did not build a new model.</p>
+<h3>The idea</h3>
+<p>There are two main ways to join the parts:</p>
+<ul>
+<li><strong>Loose coupling</strong> keeps them separate. A network turns an image into facts, and a logic system reasons about them. This is easy to follow, but the two parts cannot learn together.</li>
+<li><strong>Tight coupling</strong> builds the rules into the network itself. The whole system can learn at once, but its reasoning is harder to read.</li>
+</ul>
+<p>We grouped the best-known systems by how they do this, and by how they learn their rules.</p>
+<h3>Where it helps</h3>
+<ul>
+<li><strong>Robots:</strong> rules make the plan, and a network controls the movement.</li>
+<li><strong>Questions about images:</strong> the image becomes a map of objects, and the question becomes a small program.</li>
+<li><strong>Finding a path:</strong> rules help an agent avoid danger when it cannot see everything.</li>
+</ul>
+<h3>What to keep in mind</h3>
+<p>Most of these systems have only been tested on small, artificial tasks. Larger problems need far more memory and computing. Each group also tests in its own way, so results are hard to compare. A shared set of tests would help the field most.</p>
+<aside><h3>About the paper</h3><p><cite>Neuro-Symbolic Planning and Acting in Structured Environments: A Survey of Models and Methods</cite>. White paper, 2025.</p><p>By Amitha Lakshmi Raj and Arun U S.</p><p class="links"><a class="button" href="/papers/neuro-symbolic.pdf">Read the paper (PDF)</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-cleaning-noisy-images" aria-labelledby="title-cleaning-noisy-images"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Computer vision</p>
+<h2 class="title" id="title-cleaning-noisy-images">Cleaning noisy images with a small neural network</h2>
+<p class="sum">We trained a small network to remove noise from pictures of clothes. It brings back the shapes, but loses fine detail.</p>
+<div class="prose">
+<p>Photos taken in poor light come out grainy. We wanted to see how well a small neural network could clean up images like that.</p>
+<h3>The idea</h3>
+<p>An autoencoder is a network with a narrow middle. It squeezes an image into a short summary, then rebuilds the image from it. Random noise is hard to summarize, so much of it gets left behind.</p>
+<p>We used Fashion MNIST, a public set of small grayscale pictures of clothes. The network first learned to rebuild clean images. Then we added heavy noise and trained it to return the clean version.</p>
+<h3>What we found</h3>
+<figure><img src="/images/denoising.png" alt="Three rows of clothing pictures. The top row is clean, the middle row is covered in noise, and the bottom row shows the network's cleaned version, which is recognizable but blurry." loading="lazy"><figcaption>Top: the original images. Middle: with noise added. Bottom: cleaned by the network.</figcaption></figure>
+
+<div class="scroll"><table><thead><tr><th scope="col">Measure on noisy test images</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Images rebuilt within our error limit</td><td>95.4%</td></tr><tr><td>Average error per pixel (MSE)</td><td>0.018</td></tr><tr><td>Similarity to the original (SSIM, where 1 is identical)</td><td>0.62</td></tr></tbody></table></div>
+
+<h3>What to keep in mind</h3>
+<p>The first number looks high because we chose the error limit ourselves. The similarity score is a fairer guide: the shapes come back, but patterns and logos are lost. You can see it in the checked shirt. A deeper network could keep more detail.</p>
+<aside><h3>About the paper</h3><p><cite>Image Denoising on Fashion MNIST Dataset using Autoencoders</cite>. White paper, 2024. Deep learning course, PSG College of Technology.</p><p>By Amitha Lakshmi Raj and Ruthi Niyenthri S.</p><p class="links"><a class="button" href="/papers/image-denoising.pdf">Read the paper (PDF)</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-finding-hidden-groups" aria-labelledby="title-finding-hidden-groups"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Statistics</p>
+<h2 class="title" id="title-finding-hidden-groups">Finding hidden groups in data</h2>
+<p class="sum">Some patterns have a cause we cannot measure directly. This is a short guide to the models that look for it.</p>
+<div class="prose">
+<p>A shop can see what its customers buy. It cannot see why. Some may be loyal, and others may be about to leave. Hidden causes like these are called latent variables.</p>
+<p>This paper is a short report on the models that look for them. It explains known methods and does not include new experiments.</p>
+<h3>The idea</h3>
+<p>A mixture model assumes that the data comes from several hidden groups, all mixed together. The report covers three kinds:</p>
+<ul>
+<li><strong>Finite mixture models</strong> split the data into a set number of groups.</li>
+<li><strong>Latent class analysis</strong> does the same for answers in categories, such as survey responses.</li>
+<li><strong>Factor mixture models</strong> explain many measurements through a few hidden factors.</li>
+</ul>
+<h3>How it works</h3>
+<p>The usual method is called expectation-maximization, or EM. It repeats two steps:</p>
+<ol>
+<li>Guess how likely each data point is to belong to each group.</li>
+<li>Use those guesses to update the description of each group.</li>
+</ol>
+<p>It stops when the answers no longer change much. When the exact calculation is too hard, a faster method called variational inference gives an approximate answer.</p>
+<h3>Why it is useful</h3>
+<p>The model gives a probability instead of a single label. A doctor could see a 70% chance of an early stage and a 20% chance of an advanced one, which says more than one fixed answer. In finance, the same idea can help explore the hidden factors behind stock returns.</p>
+<aside><h3>About the paper</h3><p><cite>Mixtures of Latent Variable Models</cite>. White paper, 2023.</p><p>By Amitha Lakshmi Raj.</p><p class="links"><a class="button" href="/papers/latent-variable-models.pdf">Read the paper (PDF)</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-agroai" aria-labelledby="title-agroai"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">AgroAI</p>
+<h2 class="title" id="title-agroai">Farming advice in a farmer's own language</h2>
+<p class="sum">Good advice only helps if you can understand it. AgroAI gives farmers support in Tamil.</p>
+<div class="prose">
+<p>A crop disease is easier to treat when it is caught early. But much of the advice online is in English, and an expert may be far away. AgroAI puts that help on a web page, in Tamil.</p>
+<h3>How it works</h3>
+<ul>
+<li><strong>Check a crop.</strong> The farmer uploads a photo, and AI looks for signs of disease.</li>
+<li><strong>Ask a question.</strong> A chat assistant answers in Tamil.</li>
+<li><strong>Plan the work.</strong> Tasks have due dates and priorities.</li>
+<li><strong>Watch the weather.</strong> The forecast comes with farming suggestions.</li>
+</ul>
+<h3>What I learned</h3>
+<p>Working with farmers taught me that a clever tool is not enough. People use something when it speaks their language, fits their day and earns their trust.</p>
+<aside><h3>About the project</h3><p>Founder. Social agriculture platform.</p><p><strong>Technology:</strong> React, TypeScript, Supabase, Google Gemini.</p><p class="links"><a class=button href="https://agroai-ten.vercel.app">Open the live app</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-api-sentinel" aria-labelledby="title-api-sentinel"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">API Sentinel</p>
+<h2 class="title" id="title-api-sentinel">Catching the update that breaks an app</h2>
+<p class="sum">A small change to a service can break every app that uses it. We built a system that finds those changes and proves them.</p>
+<div class="prose">
+<p>Apps talk to each other through APIs. If a service quietly stops sending an email address, an app that needs it will fail, even though nothing looks wrong.</p>
+<h3>How it works</h3>
+<p>API Sentinel compares the old and new versions of a service. A language model writes tests for each change, and the system runs them on both versions. If a test passes on the old one and fails on the new one, the break is real.</p>
+<h3>My part</h3>
+<p>I built the memory and the agent:</p>
+<ul>
+<li><strong>Memory</strong> finds similar past changes and shows the model tests that worked.</li>
+<li><strong>Feedback</strong> lets the model fix a test that was wrong about the old version.</li>
+</ul>
+<h3>What we found</h3>
+<div class="scroll"><table><thead><tr><th scope="col">Full system, 16 real breaks</th><th scope="col">Breaks found</th><th scope="col">False alarms</th></tr></thead><tbody><tr><td>Without memory and feedback</td><td>12</td><td>1</td></tr><tr><td>With memory and feedback</td><td>14</td><td>0</td></tr></tbody></table></div>
+<aside><h3>About the project</h3><p>Team course project. Columbia University, Fall 2026.</p><p><strong>Technology:</strong> Python, LLM agents, retrieval (RAG), GPT-4.1.</p><p class="links"><a class=button href="https://github.com/akankshadhar2/api-sentinel">View on GitHub</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-image-recognition" aria-labelledby="title-image-recognition"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Novel Image Recognition</p>
+<h2 class="title" id="title-image-recognition">Teaching a model to say "I have not seen this before"</h2>
+<p class="sum">Most image models give an answer even when they should not. This one can say that an animal is new to it.</p>
+<div class="prose">
+<p>Show a normal classifier an animal it has never seen, and it will still pick a name it knows. Our task was to recognize 87 species of birds, dogs and reptiles, and also to notice the ones that were missing from training.</p>
+<h3>How it works</h3>
+<p>I used two large vision models that were already trained, and kept them fixed. Only two small layers on top are trained, which takes under a minute on an ordinary processor once the images are encoded.</p>
+<p>An image counts as new when it matches none of the known names well and sits far from every training image. The method also compares new images with each other, so it works best on a large batch.</p>
+<h3>What I found</h3>
+<p>We hid some species during training, then checked whether the model noticed them.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Average accuracy, known and new images</th><th scope="col">Simple threshold</th><th scope="col">Final method</th></tr></thead><tbody><tr><td>Broad group (bird, dog, reptile or new)</td><td>94.7%</td><td>99.7%</td></tr><tr><td>Exact species, or new</td><td>85.9%</td><td>96.4%</td></tr></tbody></table></div>
+<aside><h3>About the project</h3><p>Team course project. Neural networks and deep learning, 2026.</p><p><strong>Technology:</strong> PyTorch, SigLIP 2, BioCLIP.</p><p class="links"><span class="where">Private code</span></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-adaptive-defense" aria-labelledby="title-adaptive-defense"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Adaptive Defense</p>
+<h2 class="title" id="title-adaptive-defense">Choosing the right defense for each image</h2>
+<p class="sum">Tiny changes to an image can fool an AI model. We trained an agent to pick a defense for each one.</p>
+<div class="prose">
+<p>An attacker can change a medical image so slightly that a person sees no difference, but the model gives the wrong answer. One fixed defense rarely works against every attack.</p>
+<h3>How it works</h3>
+<p>The agent looks at 12 measurements of an ultrasound image. It then chooses one of 10 steps, such as blurring the image, compressing it or leaving it alone. It learns by trial and reward.</p>
+<h3>What we found</h3>
+<div class="scroll"><table><thead><tr><th scope="col">Model accuracy</th><th scope="col">No defense</th><th scope="col">With the agent</th></tr></thead><tbody><tr><td>Clean images</td><td>71.1%</td><td>72.2%</td></tr><tr><td>FGSM attack</td><td>11.7%</td><td>10.4%</td></tr><tr><td>BIM attack</td><td>0.2%</td><td>27.1%</td></tr><tr><td>PGD attack</td><td>0.7%</td><td>30.5%</td></tr></tbody></table></div>
+
+<p>The agent helped most against the two stronger attacks. It did not help against FGSM.</p>
+<h3>Related paper</h3>
+<p>This code and our paper use different learning methods, so their numbers differ. The paper is covered in <a href="#story-defense-that-knows-when-to-stop">A defense that knows when to stop</a>.</p>
+<aside><h3>About the project</h3><p>Team project. Code for the security research, 2026.</p><p><strong>Technology:</strong> Python, PyTorch, reinforcement learning (DQN).</p><p class="links"><a class=button href="https://github.com/EgoisticPotato/PW-II">View on GitHub</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-skillgate" aria-labelledby="title-skillgate"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">SkillGate</p>
+<h2 class="title" id="title-skillgate">Scroll less, learn a little</h2>
+<p class="sum">What if opening a distracting site taught you something first?</p>
+<div class="prose">
+<p>Blocking a website is easy to undo. SkillGate does not only block it. It asks for something small in return: learn one idea and answer one question.</p>
+<h3>How it works</h3>
+<ol>
+<li>You choose the sites that distract you, and a goal to learn towards.</li>
+<li>When you open one of them, a short lesson appears in seven small scenes.</li>
+<li>A timed question follows. A correct answer unlocks the site for five minutes.</li>
+<li>When the time ends, the site locks again, and the next question is harder.</li>
+</ol>
+<p>Wrong answers are saved and come back later, asked in a different way.</p>
+<h3>Making it fun</h3>
+<p>There are points, ranks, daily quests and a harder "boss" question every fifth time.</p>
+<h3>Checking the answers</h3>
+<p>The free tutor runs on your own computer, so your learning stays private. It solves each number question twice before showing it. Twenty core finance and quant lessons are fully written and do not depend on AI.</p>
+<aside><h3>About the project</h3><p>Personal project, 2026.</p><p><strong>Technology:</strong> JavaScript, Chrome built-in AI, Claude API.</p><p class="links"><a class=button href="https://github.com/polarispolestar/skillgate-extension">View on GitHub</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-food-security" aria-labelledby="title-food-security"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Food Security DApp</p>
+<h2 class="title" id="title-food-security">Following food from the farm to the table</h2>
+<p class="sum">Food passes through many hands. This app keeps one shared record of every step.</p>
+<div class="prose">
+<p>When food goes bad on its way to a shop, it is hard to know where things went wrong. Each company keeps its own records. A blockchain can hold one record that everyone shares.</p>
+<h3>How it works</h3>
+<p>Each person in the chain has their own tab:</p>
+<ol>
+<li>The <strong>farmer</strong> creates a batch with its crop, amount and temperature.</li>
+<li>The <strong>manager</strong> approves it and updates the temperature.</li>
+<li>The <strong>transporter</strong> picks it up.</li>
+<li>The <strong>distributor</strong> receives it.</li>
+<li>The <strong>consumer</strong> confirms delivery.</li>
+</ol>
+<p>A smart contract stores every step. The web page talks to it directly, so there is no central server.</p>
+<aside><h3>About the project</h3><p>Personal project.</p><p><strong>Technology:</strong> Solidity, Truffle, React, web3.js.</p><p class="links"><a class=button href="https://github.com/polarispolestar/food-security-dapp">View on GitHub</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-p2p-blockchain" aria-labelledby="title-p2p-blockchain"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">P2P Blockchain</p>
+<h2 class="title" id="title-p2p-blockchain">Building a small blockchain to see how it works</h2>
+<p class="sum">The best way to understand a blockchain is to build one. This one fits on a single computer.</p>
+<div class="prose">
+<p>Blockchains can sound mysterious. I built a small one from the basics, with a dashboard that shows what is happening inside.</p>
+<h3>How it works</h3>
+<ul>
+<li><strong>Transactions</strong> wait in a list until someone mines a block.</li>
+<li><strong>Mining</strong> means searching for a number that passes a hard test: its hash must start with four zeros. The miner earns a reward of 10.</li>
+<li><strong>Linking</strong> ties each block to the one before it. Changing an old block breaks every block after it.</li>
+<li><strong>Agreement</strong> is simple. When two nodes disagree, the longest valid chain wins.</li>
+</ul>
+<p>You can start four nodes, connect them and watch one catch up with the others.</p>
+<aside><h3>About the project</h3><p>Personal project, 2025.</p><p><strong>Technology:</strong> Python, Flask, JavaScript.</p><p class="links"><a class=button href="https://github.com/polarispolestar/p2p-blockchain">View on GitHub</a></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-accident-rescue" aria-labelledby="title-accident-rescue"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Accident Rescue System</p>
+<h2 class="title" id="title-accident-rescue">The details that matter after an accident</h2>
+<p class="sum">After an accident, every minute counts. This app keeps the important details ready.</p>
+<div class="prose">
+<p>In an emergency, people need answers fast. What is their blood group? Who should be called? Is there insurance? The person who knows may not be able to speak.</p>
+<h3>How it works</h3>
+<p>The user fills in their details once:</p>
+<ul>
+<li>blood group, health conditions and family doctor</li>
+<li>emergency contacts</li>
+<li>vehicle and insurance papers</li>
+</ul>
+<p>The home screen shows their vehicles, a button to send an alert, and links to nearby hospitals and police stations.</p>
+<aside><h3>About the project</h3><p>Team project.</p><p><strong>Technology:</strong> Flutter, Dart, Firebase.</p><p class="links"><span class="where">Private code</span></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-alphahype" aria-labelledby="title-alphahype"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">AlphaHype</p>
+<h2 class="title" id="title-alphahype">Helping artisans sell online</h2>
+<p class="sum">Many artisans make beautiful things but struggle to reach buyers online. We built a website and a model to help.</p>
+<div class="prose">
+<p>Traditional crafts depend on people finding them. Many artisans have the skill, but not the tools to run an online shop. That was the problem we chose at the Emerging Innovators hackathon, where our team won the title.</p>
+<h3>How it works</h3>
+<p>We made a website for artisans and added a small machine learning model. It looks at a product's price, size, color and material, and suggests what kind of product it is, such as a clay pot or a woven rug. We compared two simple models: nearest neighbors and a decision tree.</p>
+<aside><h3>About the project</h3><p>Emerging Innovators hackathon, 2024. Team project, winner.</p><p><strong>Technology:</strong> Python, Scikit-learn, Anvil.</p><p class="links"><span class="where">Private code</span></p></aside>
+</div></div></dialog>
+<dialog class="story" id="story-respiratory-sound" aria-labelledby="title-respiratory-sound"><div class="bar"><button type="button" class="shut">Close</button></div>
+<div class="tale"><p class="meta">Respiratory Sound Features</p>
+<h2 class="title" id="title-respiratory-sound">Turning a breath into numbers</h2>
+<p class="sum">A computer cannot listen the way a doctor does. First, the sound has to become numbers.</p>
+<div class="prose">
+<p>Doctors learn a lot by listening to someone breathe. Before a computer can learn from the same sounds, each recording has to be described in numbers.</p>
+<h3>How it works</h3>
+<p>The script opens a set of recordings and takes 19 measurements from each one. They cover:</p>
+<ul>
+<li>how long and how loud the sound is</li>
+<li>how bright or noisy it is</li>
+<li>the overall shape of the sound, using a method that is also common in speech recognition</li>
+</ul>
+<p>The result is a table with one row for each recording, ready for training a model.</p>
+<aside><h3>About the project</h3><p>Personal project.</p><p><strong>Technology:</strong> Python, librosa.</p><p class="links"><span class="where">Private code</span></p></aside>
+</div></div></dialog>
+<script src="/stories.js?v=f5c9b4b2" defer></script>
+<script src="/city.js?v=3f3fd1fc" defer></script>
+
+<footer><div class="wrap"><p>The best way to reach me is on <a href="https://www.linkedin.com/in/alr07">LinkedIn</a>.</p></div></footer>
+</body>
+</html>
