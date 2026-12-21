@@ -933,6 +933,7 @@ function start() {
     if (i === END) all = true;
     const id = ORDER[i];
     const heading = id === "me" || id === "skills" ? `<h3>${TOPICS[id][1]}</h3>` : "";
+    leave();
     panelBody.innerHTML = heading;
     point(null);
     panelBody.append(...document.querySelector(`main [data-stop="${id === "me" ? "about" : id === "about" ? "contact" : id}"]`).cloneNode(true).childNodes);
@@ -960,24 +961,45 @@ function start() {
     $("chapter").classList.toggle("on", !!text && !calm);
     if (text) $("topic").textContent = text;
   }
-  // Fade out, change between the globe and the city, and fade in
+  // The last picture of one world fades into the next one
+  const snap = document.createElement("canvas");
+  snap.className = "snap";
+  snap.setAttribute("aria-hidden", "true");
+  canvas.after(snap);
+  function keep() {
+    composer.render();
+    snap.width = canvas.width;
+    snap.height = canvas.height;
+    snap.getContext("2d").drawImage(canvas, 0, 0);
+    snap.classList.add("on");
+    void snap.offsetWidth;
+    snap.classList.remove("on");
+  }
   function travel(goal, then) {
     clearTimeout(hop);
     const change = () => {
       if (where !== goal) {
+        if (!calm) keep();
         where = goal;
         globe.hide();
         if (goal === "city") settle(view());
       }
-      canvas.classList.remove("dip");
       then(goal);
     };
-    if (where === goal) return change();
-    const wait = calm ? 0 : goal === "city" ? 1000 : 0;
-    hop = setTimeout(() => {
-      canvas.classList.add("dip");
-      hop = setTimeout(change, calm ? 0 : 450);
-    }, wait);
+    if (where === goal || goal === "globe" || calm) return change();
+    hop = setTimeout(change, 1150);
+  }
+  // The text of the last stop fades out
+  function leave() {
+    if (panel.hidden || calm) return;
+    const old = panel.cloneNode(true);
+    for (const a of ["id", "role", "aria-live", "aria-label", "tabindex"]) old.removeAttribute(a);
+    old.setAttribute("aria-hidden", "true");
+    old.inert = true;
+    old.classList.add("leaving");
+    panel.after(old);
+    old.scrollTop = panel.scrollTop;
+    setTimeout(() => old.remove(), 400);
   }
   function walk(entered) {
     const id = current();

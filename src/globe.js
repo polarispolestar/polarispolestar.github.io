@@ -206,7 +206,8 @@ export function makeGlobe(city, renderer, calm) {
   // Go to the place, tell the story, and then show the text
   function show(id, done) {
     const same = step in TOLD && TOLD[step] === TOLD[id] && !trip;
-    to(id, () => story.play(id, done));
+    to(id);
+    trip.tell = () => story.play(id, done);
     if (same || (id === "lead" && step === "psg")) trip.t = 0.98;
   }
   function to(id, done) {
@@ -252,6 +253,12 @@ export function makeGlobe(city, renderer, calm) {
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
+    // The story fades in while the camera still moves
+    if (trip?.tell && trip.t >= 0.65) {
+      const { tell } = trip;
+      trip.tell = null;
+      tell();
+    }
     story.frame(dt);
 
     plane.visible = false;
@@ -294,8 +301,8 @@ export function makeGlobe(city, renderer, calm) {
   // Next first ends the flight, and then goes from one scene to the next
   function skip() {
     if (!TOLD[step]) return false;
-    if (!trip) return story.skip();
-    trip.t = Math.max(trip.t, 0.9);
+    if (!trip?.tell) return story.skip();
+    trip.t = Math.max(trip.t, 0.65);
     return true;
   }
   const hide = () => {

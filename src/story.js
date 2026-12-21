@@ -95,20 +95,6 @@ function school() {
   );
 }
 
-// The solar system from sixth grade
-function planets() {
-  const list = [[42, 4, "#a89c8d", 7], [62, 6.5, C.gold, 11], [84, 7, C.blue, 15], [106, 5.5, C.pink, 21], [134, 13, "#d3a878", 30], [162, 10.5, C.ivory, 40], [184, 8, C.green, 54]];
-  return `<circle class="pop" ${late(0.1)} cx="240" cy="204" r="22" fill="${C.gold}"/>` + list.map(([r, s, c, t], i) => draw(`M${240 + r} 204A${r} ${r} 0 1 1 ${240 - r} 204A${r} ${r} 0 1 1 ${240 + r} 204`, "#46568c", 0.2 + i * 0.12, 1.5) + `<g class="turn" style="transform-origin:240px 204px;animation-duration:${t}s;animation-delay:-${i * 5.3}s"><g class="pop" ${late(0.5 + i * 0.12)}><circle cx="${240 + r}" cy="204" r="${s}" fill="${c}"/>${i === 5 ? `<ellipse cx="${240 + r}" cy="204" rx="18" ry="5" fill="none" stroke="${C.gold}" stroke-width="2" transform="rotate(-24 ${240 + r} 204)"/>` : ""}</g></g>`).join("");
-}
-
-// Small savings that grow
-function savings() {
-  return range(7, (i) => {
-    const n = [1, 2, 3, 5, 7, 10, 14][i];
-    return range(n, (j) => `<g class="fall" ${late(0.2 + i * 0.16 + j * 0.06)}><rect x="${60 + i * 53}" y="${330 - j * 18}" width="42" height="14" rx="7" fill="${j % 2 ? "#c99a4c" : C.gold}"/></g>`);
-  }) + draw("M46 352H440", C.ivory, 0.1, 2.5) + draw("M81 302L134 284L187 266L240 230L293 194L346 140L399 68", C.blue, 1.5, 3) + `<g class="pop" ${late(2.6)}><circle cx="399" cy="62" r="7" fill="${C.blue}"/></g>`;
-}
-
 // A small neural network
 function network() {
   const layers = [4, 6, 6, 3].map((n, j) => Array.from({ length: n }, (_, i) => [84 + j * 104, 204 + (i - (n - 1) / 2) * 54]));
@@ -143,9 +129,7 @@ const SCENES = {
     [8.5, "Student Body President", "My school elected me to lead.", "Emerald Valley Public School, Salem.", [["2,000+", "students"]], school],
   ],
   story: [
-    [6.5, "How I was drawn to AI", "In sixth grade, we were asked to draw the solar system. I built one.", "", [], planets],
-    [6.5, "How I was drawn to AI", "“You think beyond conventional boundaries; you will be a leader one day.”", "My teacher", [], planets],
-    [7, "How I was drawn to AI", "At my parents' office, I saw how small money decisions change people's lives.", "", [], savings],
+    [7, "How I was drawn to AI", "At a very young age, I was drawn to AI.", "I started learning about it.", [], network],
     [7, "How I was drawn to AI", "I wanted solutions that could reach everyone. That is what drew me to AI.", "", [], network],
   ],
   lead: [[8.5, "Cybersecurity club", "At PSG, I co‑directed The Eye.", "We ran four events and a three-day workshop on decryption and capture the flag.", [["7", "teams"], ["40", "people"], ["250", "workshop participants"]], eye]],
@@ -155,9 +139,22 @@ export function makeStory(city, calm) {
   const box = document.createElement("div");
   box.className = "narrate";
   box.setAttribute("aria-hidden", "true"); // the same words are in the panel and on the page
-  box.innerHTML = '<div class="bars"></div><div class="art"></div><div class="words"><p class="topic"></p><p class="line"></p><p class="small"></p><dl></dl></div>';
+  box.innerHTML = '<div class="bars"></div>';
   city.querySelector("canvas").after(box);
-  const [bars, art, words] = box.children;
+  const bars = box.firstChild;
+  const layers = {}; // the drawing and the words on screen
+  // The new layer fades in while the old one fades out
+  function swap(name, html) {
+    const old = layers[name];
+    if (old) {
+      old.classList.add("gone");
+      setTimeout(() => old.remove(), 700);
+    }
+    const layer = (layers[name] = document.createElement("div"));
+    layer.className = name;
+    layer.innerHTML = html;
+    box.append(layer);
+  }
   let act = null;
 
   function scene() {
@@ -167,15 +164,11 @@ export function makeStory(city, calm) {
       b.className = i < act.i ? "done" : i === act.i ? "now" : "";
       b.style.setProperty("--time", `${time}s`);
     });
-    if (act.picture !== picture) art.innerHTML = `<svg viewBox="0 0 480 400">${picture()}</svg>`;
+    // Two scenes with the same drawing keep it on screen
+    if (act.picture !== picture) swap("art", `<svg viewBox="0 0 480 400">${picture()}</svg>`);
     act.picture = picture;
-    words.children[0].textContent = topic;
-    words.children[1].textContent = line;
-    words.children[2].textContent = small;
-    words.children[3].innerHTML = numbers.map(([n, what]) => `<div><dt>${n}</dt><dd>${what}</dd></div>`).join("");
-    words.classList.remove("on");
-    void words.offsetWidth; // start the entrance again
-    words.classList.add("on");
+    const figures = numbers.map(([n, what]) => `<div><dt>${n}</dt><dd>${what}</dd></div>`).join("");
+    swap("words", `<p class="topic">${topic}</p><p class="line">${line}</p><p class="small">${small}</p><dl>${figures}</dl>`);
   }
   function finish() {
     const { done } = act;
