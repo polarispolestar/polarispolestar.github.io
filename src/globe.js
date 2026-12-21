@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
-import { coast, world, close } from "./land.js";
+import { coast, close } from "./land.js";
 import { makePeople } from "./people.js";
 
 const R = 10;
@@ -18,83 +18,79 @@ const ease = (k) => k * k * (3 - 2 * k);
 const clamp = THREE.MathUtils.clamp;
 const lerp = THREE.MathUtils.lerp;
 
-export function makeGlobe(city, calm) {
+export function makeGlobe(city, renderer, calm) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#05070f");
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
 
   // ---------- the earth ----------
-  const rim = (side, power, color, gain) =>
-    new THREE.ShaderMaterial({
-      side,
-      transparent: side === THREE.BackSide,
-      depthWrite: side !== THREE.BackSide,
-      blending: side === THREE.BackSide ? THREE.AdditiveBlending : THREE.NormalBlending,
-      uniforms: { c: { value: new THREE.Color(color) }, base: { value: new THREE.Color("#070c1e") } },
-      vertexShader: "varying vec3 n;varying vec3 v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}",
-      fragmentShader:
-        side === THREE.BackSide
-          ? `uniform vec3 c;varying vec3 n;varying vec3 v;void main(){float k=pow(clamp(-dot(n,v)*2.2,0.,1.),${power});gl_FragColor=vec4(c*k*${gain},k);}`
-          : `uniform vec3 c;uniform vec3 base;varying vec3 n;varying vec3 v;void main(){float k=pow(1.-max(dot(n,v),0.),${power});gl_FragColor=vec4(base+c*k*${gain},1.);}`,
-    });
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.998, 96, 64), rim(THREE.FrontSide, "3.0", "#2f6bd8", "0.85")));
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 64, 48), rim(THREE.BackSide, "3.2", "#2f7de0", "0.7")));
-
-  const bit = (s) => {
-    const b = atob(s);
-    return (i) => (b.charCodeAt(i >> 3) >> (i & 7)) & 1;
-  };
-  const dots = (list, size, color) => {
-    const m = new THREE.PointsMaterial({ color, size, sizeAttenuation: false, transparent: true, depthWrite: false });
-    const p = new THREE.Points(new THREE.BufferGeometry().setFromPoints(list), m);
-    m.userData.size = size;
-    scene.add(p);
-    return m;
-  };
-  const inBox = (lat, lon) => close.some((b) => Math.hypot((lat - b.lat) / b.size, (lon - b.lon) / b.size) < 0.5);
-  const land = [];
-  const under = []; // dots that make way for the finer ones in a close-up
-  const has = bit(world.bits);
-  for (let i = 0; i < world.count; i++) {
-    if (!has(i)) continue;
-    const lat = Math.asin(1 - (2 * (i + 0.5)) / world.count) / RAD;
-    let lon = ((i * Math.PI * (3 - Math.sqrt(5))) / RAD) % 360;
-    if (lon > 180) lon -= 360;
-    (inBox(lat, lon) ? under : land).push(at(lat, lon));
-  }
-  const fine = [];
-  for (const b of close) {
-    const on = bit(b.bits);
-    for (let i = 0; i < b.count; i++)
-      for (let j = 0; j < b.count; j++) {
-        const lat = b.lat - b.size / 2 + i * b.gap;
-        const lon = b.lon - b.size / 2 + j * b.gap;
-        if (on(i * b.count + j) && inBox(lat, lon)) fine.push(at(lat, lon));
-      }
-  }
-  const landDots = dots(land, 2, "#5f86d8");
-  const underDots = dots(under, 2, "#5f86d8");
-  const fineDots = dots(fine, 2, "#5f86d8");
-
-  const edge = [];
-  for (const run of coast.split(";")) {
+  // The land is painted once for the whole world, and again in finer detail around India and New York
+  const shores = coast.split(";").map((run) => {
     let x = 0;
     let y = 0;
-    let last = null;
-    for (const p of run.split(" ")) {
+    return run.split(" ").map((p) => {
       const [a, b] = p.split(",");
       x += parseInt(a, 36);
       y += parseInt(b, 36);
-      const v = at(y / 100, x / 100, R * 1.0005);
-      if (last) edge.push(last, v);
-      last = v;
+      return [x / 100, y / 100];
+    });
+  });
+  const paint = (w, h, lon, lat, degrees) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const x = c.getContext("2d");
+    const k = w / degrees;
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = "#fff";
+    x.beginPath();
+    for (const run of shores) {
+      // Follow a coast across the date line, and draw it once more on the other side of the map
+      const lons = [run[0][0]];
+      for (let i = 1; i < run.length; i++) lons.push(run[i][0] + 360 * Math.round((lons[i - 1] - run[i][0]) / 360));
+      const pole = Math.abs(lons[0] - lons[lons.length - 1]) > 90;
+      for (const turn of pole ? [0] : [-360, 0, 360]) {
+        run.forEach(([, b], i) => x[i ? "lineTo" : "moveTo"]((lons[i] + turn - lon) * k, (lat - b) * k));
+        if (pole) {
+          x.lineTo((180 - lon) * k, (lat + 90) * k); // Antarctica closes at the pole
+          x.lineTo((-180 - lon) * k, (lat + 90) * k);
+        }
+        x.closePath();
+      }
     }
-  }
-  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edge), new THREE.LineBasicMaterial({ color: "#58d5f5", transparent: true, opacity: 0.6 })));
+    x.fill("evenodd");
+    const t = new THREE.CanvasTexture(c);
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+    return t;
+  };
+  const box = (b) => new THREE.Vector3(b.lon - b.size / 2, b.lat + b.size / 2, b.size);
+  const near = (b) => paint(1536, 1536, b.lon - b.size / 2, b.lat + b.size / 2, b.size);
+  const earth = new THREE.ShaderMaterial({
+    uniforms: { world: { value: paint(4096, 2048, -180, 90, 360) }, a: { value: near(close[0]) }, b: { value: near(close[1]) }, boxA: { value: box(close[0]) }, boxB: { value: box(close[1]) } },
+    vertexShader: "varying vec3 n;varying vec3 v;varying vec3 p;void main(){vec4 q=modelViewMatrix*vec4(position,1.);p=position;n=normalize(normalMatrix*normal);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}",
+    fragmentShader: `uniform sampler2D world;uniform sampler2D a;uniform sampler2D b;uniform vec3 boxA;uniform vec3 boxB;varying vec3 n;varying vec3 v;varying vec3 p;
+      float land(sampler2D t,vec3 k,vec2 g,float old){vec2 u=vec2(g.x-k.x,k.y-g.y)/k.z;if(u.x<.004||u.y<.004||u.x>.996||u.y>.996)return old;return texture2D(t,vec2(u.x,1.-u.y)).r;}
+      void main(){vec3 d=normalize(p);vec2 g=vec2(degrees(atan(d.x,d.z)),degrees(asin(clamp(d.y,-1.,1.))));
+        float k=texture2D(world,vec2((g.x+180.)/360.,(g.y+90.)/180.)).r;k=land(a,boxA,g,k);k=land(b,boxB,g,k);
+        float up=max(dot(n,v),0.);float light=.62+.38*max(dot(n,normalize(vec3(-.45,.6,.66))),0.);
+        vec3 c=mix(vec3(.0045,.0085,.021),vec3(.021,.034,.066),smoothstep(.3,.7,k))*light;
+        gl_FragColor=vec4(c+vec3(.05,.14,.42)*pow(1.-up,3.4),1.);}`,
+  });
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.998, 128, 96), earth));
+  const air = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: "varying vec3 n;varying vec3 v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}",
+    fragmentShader: "varying vec3 n;varying vec3 v;void main(){float k=pow(clamp(-dot(n,v)*2.2,0.,1.),3.2);gl_FragColor=vec4(vec3(.03,.2,.74)*k*.6,k);}",
+  });
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 64, 48), air));
 
-  const sky = [];
-  for (let i = 0; i < 700; i++) sky.push(new THREE.Vector3().randomDirection().multiplyScalar(120 + Math.random() * 60));
-  dots(sky, 1.5, "#7d92dd").opacity = 0.7;
+  const edge = [];
+  for (const run of shores) for (let i = 1; i < run.length; i++) if (Math.abs(run[i][0] - run[i - 1][0]) < 90) edge.push(at(run[i - 1][1], run[i - 1][0], R * 1.0005), at(run[i][1], run[i][0], R * 1.0005));
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edge), new THREE.LineBasicMaterial({ color: "#7f9fd0", transparent: true, opacity: 0.5 })));
 
   // ---------- the route ----------
   const route = (a, b, lift, color) => {
@@ -108,13 +104,13 @@ export function makeGlobe(city, calm) {
       v.multiplyScalar(R * (1.002 + lift * Math.sin(k * Math.PI)));
       pts.push(v.x, v.y, v.z);
     }
-    const line = new Line2(new LineGeometry().setPositions(pts), new LineMaterial({ color, linewidth: 3 }));
+    const line = new Line2(new LineGeometry().setPositions(pts), new LineMaterial({ color, linewidth: 2.2 }));
     line.frustumCulled = false;
     line.userData = { drawn: 0, want: 0 };
     scene.add(line);
     return line;
   };
-  const routes = { psg: route("salem", "psg", 0.004, "#ffbf47"), uni: route("psg", "uni", 0.16, "#ff5fb4") };
+  const routes = { psg: route("salem", "psg", 0.004, "#e2b566"), uni: route("psg", "uni", 0.16, "#e2b566") };
 
   // ---------- place names ----------
   const pins = Object.entries(PLACES).map(([id, p]) => {
@@ -128,14 +124,13 @@ export function makeGlobe(city, calm) {
   });
 
   // ---------- the figurines at Salem ----------
-  const people = makePeople(scene, calm);
-  const SOLO = { home: 1, story: 1 };
-  const TALK = { homeText: 1, storyText: 1 };
+  const people = makePeople(scene, renderer, calm);
+  const SOLO = { home: "salem", story: "salem", lead: "psg" };
+  const TALK = { homeText: "salem", storyText: "salem", leadText: "psg" };
   // The free width and height for the figurines, as shares of the height of the picture
   const room = () => (SOLO[step] ? { w: (W * 0.94) / H, h: wide() ? 0.62 : 0.5 } : { w: (W * (wide() ? 0.56 : 0.94)) / H, h: wide() ? 0.62 : 0.32 });
 
   // ---------- the camera ----------
-  let ratio = 1;
   let W = 1;
   let H = 1;
   const wide = () => W > 640;
@@ -152,12 +147,14 @@ export function makeGlobe(city, calm) {
     homeText: () => ({ lat: 11.66, lon: 78.15, d: 13.2, x: side()[0], y: wide() ? -H * 0.2 : H * 0.1 }),
     story: () => VIEWS.home(),
     storyText: () => VIEWS.homeText(),
+    lead: () => ({ ...VIEWS.home(), lat: 11.02, lon: 77 }),
+    leadText: () => ({ ...VIEWS.homeText(), lat: 11.02, lon: 77 }),
     psg: () => ({ lat: 11.1, lon: 77.6, d: wide() ? 13.2 : 13.8, x: side()[0], y: side()[1] }),
     uni: () => ({ lat: 40.81, lon: -73.96, d: wide() ? 13.6 : 14.4, x: side()[0], y: side()[1] }),
     me: () => ({ lat: 38, lon: 8, d: whole(wide() ? 0.76 : 0.56), x: side()[0], y: wide() ? H * 0.04 : side()[1] }),
     dive: () => ({ lat: 40.81, lon: -73.96, d: 10.5, x: 0, y: 0 }),
   };
-  const SHOWN = { start: ["salem"], name: ["salem"], home: ["salem"], homeText: ["salem"], story: ["salem"], storyText: ["salem"], psg: ["salem", "psg"], uni: ["uni"], me: ["salem", "uni"], dive: [] };
+  const SHOWN = { start: ["salem"], name: ["salem"], home: ["salem"], homeText: ["salem"], story: ["salem"], storyText: ["salem"], lead: ["psg"], leadText: ["psg"], psg: ["salem", "psg"], uni: ["uni"], me: ["salem", "uni"], dive: [] };
   let step = "start";
   let now = null;
   let trip = null;
@@ -169,7 +166,10 @@ export function makeGlobe(city, calm) {
     if (step === "homeText" && id === "story") {
       to(id);
       start();
-    } else to(id, start);
+    } else {
+      people.stop();
+      to(id, start);
+    }
   }
   function to(id, done) {
     if (!SOLO[id] && !TALK[id]) people.stop();
@@ -185,14 +185,14 @@ export function makeGlobe(city, calm) {
     routes.uni.userData.want = id === "uni" || id === "me" || id === "dive" ? 1 : 0;
   }
 
-  function resize(w, h, dpr) {
+  function resize(w, h) {
     W = w;
     H = h;
     camera.aspect = W / H;
-    ratio = dpr;
     if (!trip) now = VIEWS[step]();
   }
 
+  let ground = "salem";
   const v = new THREE.Vector3();
   function frame(dt) {
     if (trip) {
@@ -214,15 +214,8 @@ export function makeGlobe(city, calm) {
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
-    people.frame(dt, camera, pins[0].pos, room());
-
-    const zoom = clamp((24 - now.d) / 8, 0, 1);
-    fineDots.opacity = 0.85 * zoom;
-    underDots.opacity = 0.85 * (1 - zoom);
-    landDots.opacity = 0.85;
-    // Smaller dots on a small globe, so that they stay apart
-    const small = clamp((H * R) / (2 * now.d * Math.tan(16 * RAD)) / 300, 0.45, 1);
-    for (const m of [landDots, underDots, fineDots]) m.size = m.userData.size * ratio * small;
+    ground = SOLO[step] || TALK[step] || ground;
+    people.frame(dt, camera, pins.find((p) => p.id === ground).pos, room());
 
     for (const line of Object.values(routes)) {
       const u = line.userData;
@@ -251,6 +244,13 @@ export function makeGlobe(city, calm) {
     drag.lon -= dx * k;
     drag.lat = clamp(drag.lat + dy * k, -30, 30);
   }
+  // Next first ends the flight to the figures, and then goes from one part of the scene to the next
+  function skip() {
+    if (!SOLO[step]) return false;
+    if (!trip) return people.skip();
+    trip.t = Math.max(trip.t, 0.9);
+    return true;
+  }
   const hide = () => pins.forEach((p) => p.el.classList.remove("on"));
-  return { scene, camera, to, show, resize, frame, turn, hide };
+  return { scene, camera, to, show, skip, resize, frame, turn, hide };
 }

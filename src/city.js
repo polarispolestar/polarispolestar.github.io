@@ -7,6 +7,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { makeGlobe } from "./globe.js";
+import { makeMusic } from "./music.js";
 
 const city = document.getElementById("city");
 const canvas = document.getElementById("scene");
@@ -811,15 +812,17 @@ function start() {
   // ---------- the walk ----------
   // One building stands at a time. Next walks down the street and the next one pops up.
   // The last stop shows the whole city, and from then on every building can be opened.
-  // The first five stops are on the globe. The first two of them are figurines at Salem.
-  const GLOBE = 5;
-  const ORDER = ["home", "story", "psg", "uni", "me", "vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
+  // The first six stops are on the globe. Three of them have bronze figures on the map.
+  const GLOBE = 6;
+  const SCENES = ["home", "story", "lead"];
+  const ORDER = ["home", "story", "psg", "lead", "uni", "me", "vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
   const END = ORDER.length - 1;
   // Each stop: the landmark, then the subject
   const TOPICS = {
     home: ["", "Salem"],
     story: ["", "How I was drawn to AI"],
     psg: ["", "PSG College of Technology"],
+    lead: ["", "Leading at PSG"],
     uni: ["", "Columbia University"],
     me: ["", "About me"],
     vault: ["New York Stock Exchange", "Privacy"],
@@ -854,7 +857,7 @@ function start() {
   let move = null;
   const shift = new THREE.Vector2();
   const current = () => ORDER[Math.max(GLOBE, step)];
-  const globe = makeGlobe(city, calm);
+  const globe = makeGlobe(city, renderer, calm);
   let where = "globe"; // or "city"
   let hop = 0;
   let opened = false;
@@ -936,7 +939,7 @@ function start() {
     panelBody.append(...document.querySelector(`main [data-stop="${id === "me" ? "about" : id === "about" ? "contact" : id}"]`).cloneNode(true).childNodes);
     panel.hidden = true;
     city.classList.add("open");
-    if (id === "home" || id === "story") say("");
+    if (SCENES.includes(id)) say("");
     else {
       say(TOPICS[id][1]);
       $("chapter").classList.toggle("on", !calm);
@@ -949,7 +952,7 @@ function start() {
     if (i < GLOBE) {
       move = null;
       controls.enabled = false;
-      travel("globe", () => (id === "home" || id === "story" ? globe.show(id, say, arrive) : globe.to(id, arrive)));
+      travel("globe", () => (SCENES.includes(id) ? globe.show(id, say, arrive) : globe.to(id, arrive)));
     } else if (where === "city") walk();
     else {
       globe.to("dive");
@@ -1009,10 +1012,18 @@ function start() {
     if (!city.contains(document.activeElement)) panel.focus({ preventScroll: true });
   }
   $("back").disabled = true;
-  $("next").addEventListener("click", () => go(step + 1));
+  $("next").addEventListener("click", () => globe.skip() || go(step + 1));
   $("back").addEventListener("click", () => go(step - 1));
+  const music = makeMusic();
+  $("music").addEventListener("click", (e) => {
+    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", on);
+    e.currentTarget.textContent = on ? "Music on" : "Play music";
+    music.set(on);
+  });
+  document.addEventListener("visibilitychange", () => music.set(!document.hidden && $("music").getAttribute("aria-pressed") === "true"));
   city.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" && step < END) go(step + 1);
+    if (e.key === "ArrowRight" && step < END) globe.skip() || go(step + 1);
     if (e.key === "ArrowLeft") go(step - 1);
   });
 
