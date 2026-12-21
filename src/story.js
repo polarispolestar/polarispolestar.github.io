@@ -45,6 +45,11 @@ function school() {
   );
 }
 
+// My picture, in a slow ring
+function portrait() {
+  return `<clipPath id="face"><circle cx="240" cy="204" r="132"/></clipPath><image class="in" ${late(0.1)} href="/images/amitha.png" x="108" y="72" width="264" height="264" clip-path="url(#face)"/>${draw("M240 52A152 152 0 1 1 239.9 52", C.gold, 0.3, 3)}`;
+}
+
 // Math: 9 squares and 16 squares make 25 squares
 function squares() {
   const u = 34;
@@ -90,13 +95,14 @@ function eye() {
 // Each scene: how long it stays, a small title, the sentence, more words, the numbers and the drawing
 const SCENES = {
   home: [
-    [10, "Model United Nations", "I learned to chair a room full of opinions.", "I chaired UNGA, UNHRC and UNSC committees, and was Secretary General of VVMUN 2022.", [["40+", "conferences"], ["2,000+", "students trained"], ["250", "delegates led"]], assembly],
-    [8.5, "Student Body President", "My school elected me to lead.", "Emerald Valley Public School, Salem.", [["2,000+", "students"]], school],
-  ],
-  story: [
+    [7.5, "About me", "Hi, I'm Amitha.", "I am from Salem in Tamil Nadu, and I am a master's student in AI at Columbia University.", [], portrait],
     [8, "Why AI", "I have always liked solving problems.", "It started with math. I enjoyed staying with a question until it made sense.", [], squares],
     [8, "Why AI", "Computers gave me bigger problems to solve.", "With code, I could build an answer and test it.", [], code],
     [8.5, "Why AI", "AI brought math and computers together.", "I started learning about it at a very young age, because I wanted to build solutions that could reach everyone.", [], network],
+  ],
+  school: [
+    [10, "Model United Nations", "I learned to chair a room full of opinions.", "I chaired UNGA, UNHRC and UNSC committees, and was Secretary General of VVMUN 2022.", [["40+", "conferences"], ["2,000+", "students trained"], ["250", "delegates led"]], assembly],
+    [8.5, "Student Body President", "My school elected me to lead.", "Emerald Valley Public School, Salem.", [["2,000+", "students"]], school],
   ],
   lead: [[8.5, "Cybersecurity club", "At PSG, I co‑directed The Eye.", "We ran four events and a three-day workshop on decryption and capture the flag.", [["7", "teams"], ["40", "people"], ["250", "workshop participants"]], eye]],
 };

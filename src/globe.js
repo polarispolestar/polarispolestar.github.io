@@ -174,7 +174,7 @@ export function makeGlobe(city, renderer, calm) {
 
   // ---------- the narration ----------
   const story = makeStory(city, calm);
-  const TOLD = { home: "salem", story: "salem", lead: "psg" }; // the stops with a narration, and their place
+  const TOLD = { home: "salem", school: "salem", lead: "psg" }; // the stops with a narration, and their place
 
   // ---------- the camera ----------
   let W = 1;
@@ -190,14 +190,14 @@ export function makeGlobe(city, renderer, calm) {
     start: () => ({ lat: 11.4, lon: 77.9, d: 13.4, x: 0, y: 0 }),
     name: () => ({ lat: 37, lon: 78.15, d: whole(0.86), x: 0, y: 0 }),
     home: () => ({ lat: 11.66, lon: 78.15, d: wide() ? 13.2 : 13.8, x: side()[0], y: side()[1] }),
-    story: () => VIEWS.home(),
+    school: () => VIEWS.home(),
     lead: () => VIEWS.psg(),
     psg: () => ({ lat: 11.1, lon: 77.6, d: wide() ? 13.2 : 13.8, x: side()[0], y: side()[1] }),
     uni: () => ({ lat: 40.81, lon: -73.96, d: wide() ? 13.6 : 14.4, x: side()[0], y: side()[1] }),
     me: () => ({ lat: 38, lon: 8, d: whole(wide() ? 0.76 : 0.56), x: side()[0], y: wide() ? H * 0.04 : side()[1] }),
     dive: () => ({ lat: 40.81, lon: -73.96, d: 10.5, x: 0, y: 0 }),
   };
-  const SHOWN = { start: ["salem"], name: ["salem"], home: ["salem"], story: ["salem"], lead: ["psg"], psg: ["salem", "psg"], uni: ["uni"], me: ["salem", "uni"], dive: [] };
+  const SHOWN = { start: ["salem"], name: ["salem"], home: ["salem"], school: ["salem"], lead: ["psg"], psg: ["salem", "psg"], uni: ["uni"], me: ["salem", "uni"], dive: [] };
   let step = "start";
   let now = null;
   let trip = null;

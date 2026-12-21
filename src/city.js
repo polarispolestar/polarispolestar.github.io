@@ -813,13 +813,13 @@ function start() {
   // The last stop shows the whole city, and from then on every building can be opened.
   // The first six stops are on the globe. Three of them have bronze figures on the map.
   const GLOBE = 6;
-  const SCENES = ["home", "story", "lead"];
-  const ORDER = ["home", "story", "psg", "lead", "uni", "me", "vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
+  const SCENES = ["home", "school", "lead"];
+  const ORDER = ["home", "school", "psg", "lead", "uni", "me", "vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
   const END = ORDER.length - 1;
   // Each stop: the landmark, then the subject
   const TOPICS = {
-    home: ["", "Salem"],
-    story: ["", "Why AI"],
+    home: ["", "Hi, I'm Amitha"],
+    school: ["", "Leading in Salem"],
     psg: ["", "PSG College of Technology"],
     lead: ["", "Leading at PSG"],
     uni: ["", "Columbia University"],
