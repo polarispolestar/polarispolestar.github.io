@@ -31,20 +31,6 @@ function assembly() {
   return `${seats}<g class="in" ${late(0.2)}>${desk}</g>`;
 }
 
-// Two thousand dots, one for each student, around the one they elected
-function school() {
-  const rings = Array.from({ length: 10 }, () => "");
-  for (let i = 0; i < 2000; i++) {
-    const r = 34 + 146 * Math.sqrt((i + 0.5) / 2000);
-    const a = i * 2.39996;
-    rings[Math.min(9, Math.floor((i / 2000) * 10))] += `M${n1(240 + Math.cos(a) * r)} ${n1(204 + Math.sin(a) * r)}h0`;
-  }
-  return (
-    rings.map((d, i) => `<path class="pop" ${late(0.9 + i * 0.14)} d="${d}" stroke="${[C.blue, "#5f7ccc", C.ivory, "#8f9cc4", C.blue][i % 5]}" stroke-width="4" stroke-linecap="round"/>`).join("") +
-    `<g class="pop" ${late(0.2)}><circle cx="240" cy="204" r="25" fill="${C.gold}"/><path d="M229 204l8 8l15 -17" fill="none" stroke="${C.dark}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`
-  );
-}
-
 // My picture, in a slow ring
 function portrait() {
   return `<clipPath id="face"><circle cx="240" cy="204" r="132"/></clipPath><image class="in" ${late(0.1)} href="/images/amitha.png" x="108" y="72" width="264" height="264" clip-path="url(#face)"/>${draw("M240 52A152 152 0 1 1 239.9 52", C.gold, 0.3, 3)}`;
@@ -60,12 +46,6 @@ function squares() {
     return `<path class="pop" ${late(d + k * 0.05)} d="M${corner(0.06, 0.06)}L${corner(0.94, 0.06)}L${corner(0.94, 0.94)}L${corner(0.06, 0.94)}Z" fill="${color}"/>`;
   });
   return grid(3, [x, y], [0, -u], [-u, 0], C.blue, 0.7) + grid(4, [x, y], [u, 0], [0, u], C.pink, 1.3) + grid(5, [x, y - 3 * u], [u * 0.8, u * 0.6], [u * 0.6, -u * 0.8], C.gold, 2.3) + draw(`M${x} ${y}V${y - 3 * u}L${x + 4 * u} ${y}Z`, C.ivory, 0.1, 4);
-}
-
-// Computers: a few lines of code, and the answer
-function code() {
-  const row = (x, y, d, parts) => `<text class="in" ${late(d)} x="${x}" y="${y}" xml:space="preserve">${parts.map(([t, c]) => `<tspan fill="${c}">${t}</tspan>`).join("")}</text>`;
-  return `<rect class="in" ${late(0.1)} x="40" y="62" width="400" height="284" rx="12" fill="${C.deep}" stroke="${C.mid}" stroke-width="2"/><path class="in" ${late(0.1)} d="M40 100H440" stroke="${C.mid}" stroke-width="2"/>${[C.pink, C.gold, C.green].map((c, i) => dot(64 + i * 22, 81, 6, c, 0.3 + i * 0.1)).join("")}<g font-family="Consolas,Menlo,monospace" font-size="23">${row(66, 146, 0.7, [["for ", C.pink], ["idea ", C.ivory], ["in ", C.pink], ["ideas:", C.ivory]])}${row(66, 184, 1.3, [["    if ", C.pink], ["idea.works():", C.ivory]])}${row(66, 222, 1.9, [["        print", C.blue], ["(", C.ivory], ['"Solved"', C.gold], [")", C.ivory]])}${row(66, 306, 3, [["Solved", C.green]])}</g><path class="in" ${late(2.6)} d="M40 262H440" stroke="${C.mid}" stroke-width="2"/>`;
 }
 
 // A small neural network
@@ -95,14 +75,12 @@ function eye() {
 // Each scene: how long it stays, a small title, the sentence, more words, the numbers and the drawing
 const SCENES = {
   home: [
-    [7.5, "About me", "Hi, I'm Amitha.", "I am from Salem in Tamil Nadu, and I am a master's student in AI at Columbia University.", [], portrait],
-    [8, "Why AI", "I have always liked solving problems.", "It started with math. I enjoyed staying with a question until it made sense.", [], squares],
-    [8, "Why AI", "Computers gave me bigger problems to solve.", "With code, I could build an answer and test it.", [], code],
-    [8.5, "Why AI", "AI brought math and computers together.", "I started learning about it at a very young age, because I wanted to build solutions that could reach everyone.", [], network],
+    [6.5, "About me", "Hi, I'm Amitha.", "I like math, hard problems and building things that help people.", [], portrait],
+    [8, "Why AI", "I have always liked solving problems.", "Math was where it started. Computers gave me bigger problems to work on.", [], squares],
+    [8, "Why AI", "Then I found the beautiful math behind AI.", "I started learning about it at a very young age, and I was hooked.", [], network],
   ],
-  school: [
+  mun: [
     [10, "Model United Nations", "I learned to chair a room full of opinions.", "I chaired UNGA, UNHRC and UNSC committees, and was Secretary General of VVMUN 2022.", [["40+", "conferences"], ["2,000+", "students trained"], ["250", "delegates led"]], assembly],
-    [8.5, "Student Body President", "My school elected me to lead.", "Emerald Valley Public School, Salem.", [["2,000+", "students"]], school],
   ],
   lead: [[8.5, "Cybersecurity club", "At PSG, I co‑directed The Eye.", "We ran four events and a three-day workshop on decryption and capture the flag.", [["7", "teams"], ["40", "people"], ["250", "workshop participants"]], eye]],
 };
