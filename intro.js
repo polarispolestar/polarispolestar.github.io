@@ -4,7 +4,7 @@
   const city = document.getElementById("city");
   const name = city.querySelector("h1");
   const text = name.textContent;
-  const lights = ["#e2b566"];
+  const lights = ["#5fe7ff", "#ff5fb4", "#ffbf47", "#5dffa8", "#a88bff"];
   name.setAttribute("aria-label", text);
   name.replaceChildren(
     ...[...text].map((letter, i) => {
