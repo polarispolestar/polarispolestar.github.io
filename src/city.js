@@ -939,10 +939,7 @@ function start() {
     panel.hidden = true;
     city.classList.add("open");
     if (SCENES.includes(id)) say("");
-    else {
-      say(TOPICS[id][1]);
-      $("chapter").classList.toggle("on", !calm);
-    }
+    else say(TOPICS[id][1]);
     $("count").textContent = `${i + 1} of ${END + 1}`;
     $("back").disabled = i === 0;
     $("next").textContent = i === END ? "Start again" : "Next";
@@ -951,21 +948,17 @@ function start() {
     if (i < GLOBE) {
       move = null;
       controls.enabled = false;
-      travel("globe", () => (SCENES.includes(id) ? globe.show(id, say, arrive) : globe.to(id, arrive)));
+      travel("globe", () => (SCENES.includes(id) ? globe.show(id, arrive) : globe.to(id, arrive)));
     } else if (where === "city") walk();
     else {
       globe.to("dive");
       travel("city", walk);
     }
   }
-  // The words at the bottom left, with a smaller line under them
-  function say(text, small = "") {
-    const box = $("chapter");
-    box.classList.toggle("on", !!text && !calm);
-    if (!text) return;
-    $("topic").textContent = text;
-    box.querySelector("span").textContent = small;
-    if (small || text.endsWith(".")) box.getAnimations().forEach((a) => a.finish());
+  // The words at the bottom left
+  function say(text) {
+    $("chapter").classList.toggle("on", !!text && !calm);
+    if (text) $("topic").textContent = text;
   }
   // Fade out, change between the globe and the city, and fade in
   function travel(goal, then) {
