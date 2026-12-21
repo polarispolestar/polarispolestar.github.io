@@ -17,11 +17,12 @@ const BLUE = soft("#3d50d8");
 const PINK = soft("#c23a8e");
 const GREY = soft("#59627f");
 const YELLOW = soft("#d9a531");
+const PAPER = soft("#cfc6b2");
 const RED = soft("#b02a48");
 const STRING = soft("#aeb6c8");
 const PLATE = soft("#2c3a66");
 // Shirt and trousers
-const CLOTHES = { dance: ["#a32036", "#a32036"], sing: ["#6a48a8", "#3a4266"], play: ["#c9ccd2", "#2b4a94"], speak: ["#27346a", "#27346a"], lead: ["#1f7a74", "#3a4266"], me: ["#333a70", "#4a6cae"] };
+const CLOTHES = { dance: ["#a32036", "#a32036"], sing: ["#6a48a8", "#3a4266"], read: ["#b0702c", "#3a4266"], play: ["#c9ccd2", "#2b4a94"], speak: ["#27346a", "#27346a"], lead: ["#1f7a74", "#3a4266"], me: ["#333a70", "#4a6cae"] };
 const glow = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
 
 const add = (to, geo, m, pos = [0, 0, 0], size = 1) => {
@@ -130,6 +131,11 @@ const singB = mirror(singA);
 const singC = { ...sing1, ha: [-0.52, 1.42, 0.2], hb: [0.52, 1.42, 0.2], head: [0, -0.2, 0] };
 const SING = [[0, sing1], [0.9, singA], [1.5, singA], [2.4, sing1], [3.2, singB], [3.8, singB], [4.8, singC], [5.6, singC], [6.6, sing1]];
 
+// Reading, on a pile of books. One hand turns the page.
+const SIT = { ...STAND, turn: [0.4], hip: [0, 0.52, -0.06], lean: [0, 0.03], head: [0, 0.3, 0], ha: [-0.19, 0.84, 0.3], hb: [0.19, 0.84, 0.3], ea: [-0.7, -1, -0.2], eb: [0.7, -1, -0.2], fa: [-0.1, 0.05, 0.4], fb: [0.1, 0.05, 0.4], ka: [-0.12, 1, 1], kb: [0.12, 1, 1] };
+const PAGE = 2.8;
+const READ = [[0, SIT], [0.35, { ...SIT, ha: [-0.12, 0.95, 0.24], head: [-0.12, 0.3, 0] }], [0.8, { ...SIT, ha: [0.06, 0.98, 0.22], head: [0.1, 0.28, 0] }], [1.4, SIT], [2.1, { ...SIT, head: [0.06, 0.32, 0.03] }], [PAGE, SIT]];
+
 const wave1 = { ...STAND, hb: [0.42, 1.52, 0.16], eb: [1, -0.6, 0], head: [0.1, -0.04, 0] };
 const wave2 = { ...wave1, hb: [0.58, 1.46, 0.16] };
 const wide1 = { ...STAND, ha: [-0.46, 1.06, 0.28], hb: [0.46, 1.06, 0.28], ea: [-0.6, -1, -0.3], eb: [0.6, -1, -0.3], head: [-0.25, -0.02, 0] };
@@ -196,6 +202,7 @@ const PRINTS = {
   me: [["#dc9c6c", [neckline]], ["#5a63a8", both([[0.045, 0.505], [0.075, 0.49], [0.1, 0.42], [0.055, 0.37], [0, 0.365]])], ["#1d2148", [[[-0.003, 0.37], [0.003, 0.37], [0.003, -0.15], [-0.003, -0.15]]]], ["#a5add8", [0.29, 0.19, 0.09, -0.01].map((y) => [[0.012, y], [0.024, y], [0.024, y + 0.012], [0.012, y + 0.012]])]],
   dance: [["#dc9c6c", [neckline]], ["#d9a531", [...both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]]), [[-0.1, 0.46], [-0.07, 0.47], [0.13, 0.12], [0.11, 0.08]], band(0.075, 0.105), band(-0.15, -0.12)]]],
   sing: [["#dc9c6c", [neckline]], ["#9477cc", both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]])]],
+  read: [["#dc9c6c", [neckline]], ["#d39a58", [...both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]]), band(-0.15, -0.115)]]],
   play: [["#dc9c6c", [neckline]], ["#2b4a94", [...both([[0.05, 0.505], [0.07, 0.5], [0, 0.335], [0, 0.37]]), band(0.17, 0.195)]]],
   speak: [["#d3d6de", [[[-0.06, 0.505], [0.06, 0.505], [0, 0.2]]]], ["#dc9c6c", [neckline]], ["#40519a", both([[0.05, 0.505], [0.08, 0.49], [0.1, 0.38], [0.055, 0.28], [0, 0.2]])], ["#141b3c", [[[-0.003, 0.2], [0.003, 0.2], [0.003, -0.15], [-0.003, -0.15]]]]],
   lead: [["#d3d6de", [[[-0.06, 0.505], [0.06, 0.505], [0, 0.22]]]], ["#dc9c6c", [neckline]], ["#2f9a92", both([[0.05, 0.505], [0.08, 0.49], [0.1, 0.39], [0.055, 0.3], [0, 0.22]])], ["#12504c", [[[-0.003, 0.22], [0.003, 0.22], [0.003, -0.15], [-0.003, -0.15]]]], ["#d9a531", [[[0.075, 0.345], [0.1, 0.345], [0.1, 0.32], [0.0875, 0.305], [0.075, 0.32]]]]],
@@ -406,7 +413,7 @@ export function makePeople(scene, renderer, calm) {
     stage.add(g);
     return { ...f, moves, box: g, want: 0, pop: 0, x: 0, goX: 0, t: 0 };
   };
-  const cast = { dance: actor("dance", DANCE), sing: actor("sing", SING), play: actor("play", SQUASH), speak: actor("speak", TALK), lead: actor("lead", LEAD), me: actor("me", HOLD) };
+  const cast = { dance: actor("dance", DANCE), sing: actor("sing", SING), read: actor("read", READ), play: actor("play", SQUASH), speak: actor("speak", TALK), lead: actor("lead", LEAD), me: actor("me", HOLD) };
   const all = Object.values(cast);
   const line = new THREE.CylinderGeometry(1, 1, 1, 12);
   const dot = new THREE.SphereGeometry(1, 20, 14);
@@ -431,6 +438,47 @@ export function makePeople(scene, renderer, calm) {
     cast.sing.box.add(n);
     return n;
   });
+
+  // Reading: a pile of books, an open book whose pages turn, and stars that float out of the story
+  const nook = new THREE.Group();
+  nook.rotation.y = SIT.turn[0];
+  cast.read.box.add(nook);
+  [["#7a2f4a", 0.46, 0.05], ["#2f6a6a", 0.42, -0.08], ["#4a3f8a", 0.45, 0.1], ["#a8692f", 0.4, -0.04], ["#33518f", 0.43, 0.06]].forEach(([c, w, a], i) => {
+    const b = new THREE.Group();
+    b.position.set(0, 0.042 + i * 0.084, -0.1);
+    b.rotation.y = a;
+    for (const y of [-0.036, 0.036]) add(b, new RoundedBoxGeometry(w, 0.01, 0.32, 2, 0.004), soft(c), [0, y, 0]);
+    add(b, new RoundedBoxGeometry(w, 0.08, 0.014, 2, 0.005), soft(c), [0, 0, 0.155]);
+    add(b, new THREE.BoxGeometry(w - 0.03, 0.062, 0.29), PAPER, [0, 0, 0]);
+    add(b, new THREE.BoxGeometry(w * 0.5, 0.012, 0.004), YELLOW, [0, 0, 0.163]);
+    nook.add(b);
+  });
+  const book = new THREE.Group();
+  book.position.set(0, 0.9, 0.36);
+  book.rotation.x = 0.6;
+  nook.add(book);
+  const leaf = (geo, m, a) => {
+    const h = new THREE.Group();
+    h.rotation.y = a;
+    h.add(new THREE.Mesh(geo, m));
+    book.add(h);
+    return h;
+  };
+  const cover = new RoundedBoxGeometry(0.19, 0.27, 0.012, 2, 0.005).translate(0.095, 0, 0.012);
+  const block = new THREE.BoxGeometry(0.175, 0.25, 0.016).translate(0.0875, 0, 0);
+  for (const a of [0.28, Math.PI - 0.28]) {
+    const red = leaf(cover, soft("#8a2f52"), a);
+    if (a > 1) red.children[0].position.z = -0.024;
+    leaf(block, PAPER, a);
+  }
+  const page = leaf(new THREE.PlaneGeometry(0.18, 0.29).translate(0.09, 0.02, 0), soft("#d8d0be", { side: THREE.DoubleSide }), 0);
+  const starShape = new THREE.Shape(Array.from({ length: 10 }, (_, i) => new THREE.Vector2(Math.sin((i * Math.PI) / 5), Math.cos((i * Math.PI) / 5)).multiplyScalar(i % 2 ? 0.022 : 0.05)));
+  const moonShape = new THREE.Shape();
+  moonShape.absarc(0, 0, 0.075, 0.9, Math.PI * 2 - 0.9, false);
+  moonShape.absarc(0.047 + 0.028, 0, 0.0655, Math.PI * 2 - 1.98, 1.98, true);
+  const solid = (shape) => new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2, curveSegments: 24 });
+  const star = solid(starShape);
+  const wonders = [YELLOW, "moon", soft("#8fa2ee"), YELLOW, soft("#cf5aa4"), YELLOW].map((m) => (m === "moon" ? add(cast.read.box, solid(moonShape), YELLOW) : add(cast.read.box, star, m)));
 
   // Squash: the front wall of the court and the ball
   const court = new THREE.Group();
@@ -565,10 +613,11 @@ export function makePeople(scene, renderer, calm) {
     home: (say) => [
       [8.6, () => (put(["dance"], 0, 2.1), say("Bharatanatyam", "I started at five. 17 years later, I am a professional dancer."))],
       [6.4, () => (put(["sing"], 0, 2.1, 2.15), say("Singing", "I sing, too."))],
+      [7, () => (put(["read"], 0, 1.9, 1.8), say("Reading", "I read a lot of books, especially by Sarah J. Maas."))],
       [6, () => (put(["play"], 0, 3), say("Squash", "Read the shot, then move."))],
       [7, () => (put(["speak"], 0, 1.9), say("Model United Nations", "35+ conferences. Secretary General of VVMUN 2022, with 250 delegates."))],
       [7.4, () => (put(["lead"], 0, 4.4, 2.1), gather("school"), say("Student Body President", "Emerald Valley Public School, Salem. Elected from 2,000+ students."))],
-      [0, () => (gather(), put(["dance", "sing", "play", "speak", "lead"], 1.25, 6.6))],
+      [0, () => (gather(), put(["dance", "sing", "read", "play", "speak", "lead"], 1.22, 7.7))],
     ],
     story: (say) => [
       [5.4, () => (put(["me"], 0, 2.4, 2.2), mine(HOLD), only("orrery"), say("In sixth grade, we were asked to draw the solar system. I built one."))],
@@ -662,6 +711,15 @@ export function makePeople(scene, renderer, calm) {
       n.position.set(s * (0.36 + k * 0.3 + Math.sin(k * 7 + i) * 0.05), 1.3 + k * 0.6, 0.15);
       n.scale.setScalar(Math.max(0.001, Math.min(1, k * 6, (1 - k) * 5)));
       n.visible = !calm || i < 3;
+    });
+    const turnNow = ease(clamp(((cast.read.t % PAGE) - 0.3) / 0.7, 0, 1));
+    page.rotation.y = Math.PI - 0.34 - turnNow * (Math.PI - 0.68);
+    wonders.forEach((o, i) => {
+      const k = calm ? 0.35 + (i % 3) * 0.2 : (cast.read.t * 0.16 + i / wonders.length) % 1;
+      const s = i % 2 ? 1 : -1;
+      o.position.set(0.14 + s * (0.1 + Math.sqrt(k) * 0.42 + Math.sin(k * 6 + i) * 0.03), 0.98 + k * 0.72, 0.3 - k * 0.2);
+      o.rotation.set(0, Math.sin(k * 5 + i) * 0.5, Math.sin(k * 4 + i) * 0.4);
+      o.scale.setScalar(Math.max(0.001, Math.min(1, k * 5, (1 - k) * 4)));
     });
     cast.speak.box.updateMatrixWorld(true);
     card.position.setFromMatrixPosition(cast.speak.hand.matrixWorld);
