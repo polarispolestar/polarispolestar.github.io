@@ -45,36 +45,6 @@ function school() {
   );
 }
 
-// Problems: a maze, and the way through it
-function maze() {
-  const [w, h, u] = [9, 8, 44];
-  const [ox, oy] = [240 - (w * u) / 2, 204 - (h * u) / 2];
-  let seed = 11;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const from = { 0: -1 }; // the cell before each cell
-  const open = new Set();
-  const trail = [0];
-  while (trail.length) {
-    const c = trail[trail.length - 1];
-    const next = [c % w && c - 1, c % w < w - 1 && c + 1, c >= w && c - w, c < w * (h - 1) && c + w].filter((n) => n !== false && n !== 0 && !(n in from));
-    if (!next.length) { trail.pop(); continue; }
-    const n = next[Math.floor(random() * next.length)];
-    from[n] = c;
-    open.add(`${Math.min(c, n)} ${Math.max(c, n)}`);
-    trail.push(n);
-  }
-  let walls = `M${ox + u} ${oy}H${ox + w * u}V${oy + h * u}M${ox + (w - 1) * u} ${oy + h * u}H${ox}V${oy}`;
-  for (let c = 0; c < w * h; c++) {
-    const [x, y] = [ox + (c % w) * u, oy + Math.floor(c / w) * u];
-    if (c % w < w - 1 && !open.has(`${c} ${c + 1}`)) walls += `M${x + u} ${y}v${u}`;
-    if (c < w * (h - 1) && !open.has(`${c} ${c + w}`)) walls += `M${x} ${y + u}h${u}`;
-  }
-  const way = [];
-  for (let c = w * h - 1; c >= 0; c = from[c]) way.unshift(`${ox + ((c % w) + 0.5) * u} ${oy + (Math.floor(c / w) + 0.5) * u}`);
-  const end = way[way.length - 1].split(" ");
-  return `<path class="in" ${late(0.1)} d="${walls}" fill="none" stroke="#5a6cab" stroke-width="3" stroke-linecap="round"/><path class="draw" style="--d:.9s;animation-duration:3.4s" pathLength="1" d="M${way.join("L")}" fill="none" stroke="${C.gold}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>${dot(ox + u / 2, oy + u / 2, 9, C.blue, 0.5)}${dot(end[0], end[1], 11, C.pink, 4)}`;
-}
-
 // Math: 9 squares and 16 squares make 25 squares
 function squares() {
   const u = 34;
@@ -124,11 +94,9 @@ const SCENES = {
     [8.5, "Student Body President", "My school elected me to lead.", "Emerald Valley Public School, Salem.", [["2,000+", "students"]], school],
   ],
   story: [
-    [7, "How I was drawn to AI", "I like solving problems.", "The harder ones are the most fun.", [], maze],
-    [7.5, "How I was drawn to AI", "First, I loved math.", "I like that you can prove an answer is right.", [], squares],
-    [7.5, "How I was drawn to AI", "Then I loved computers.", "I could write down an idea and watch it work.", [], code],
-    [7, "How I was drawn to AI", "At a very young age, I was drawn to AI.", "It brought math and computers together, so I started learning about it.", [], network],
-    [7, "How I was drawn to AI", "I wanted solutions that could reach everyone. That is what drew me to AI.", "", [], network],
+    [8, "Why AI", "I have always liked solving problems.", "It started with math. I enjoyed staying with a question until it made sense.", [], squares],
+    [8, "Why AI", "Computers gave me bigger problems to solve.", "With code, I could build an answer and test it.", [], code],
+    [8.5, "Why AI", "AI brought math and computers together.", "I started learning about it at a very young age, because I wanted to build solutions that could reach everyone.", [], network],
   ],
   lead: [[8.5, "Cybersecurity club", "At PSG, I co‑directed The Eye.", "We ran four events and a three-day workshop on decryption and capture the flag.", [["7", "teams"], ["40", "people"], ["250", "workshop participants"]], eye]],
 };

@@ -819,7 +819,7 @@ function start() {
   // Each stop: the landmark, then the subject
   const TOPICS = {
     home: ["", "Salem"],
-    story: ["", "How I was drawn to AI"],
+    story: ["", "Why AI"],
     psg: ["", "PSG College of Technology"],
     lead: ["", "Leading at PSG"],
     uni: ["", "Columbia University"],
