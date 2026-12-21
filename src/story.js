@@ -62,24 +62,32 @@ function network() {
   return lines + sparks + layers.map((row, j) => row.map(([x, y], i) => dot(x, y, 12, [C.gold, C.blue, C.blue, C.pink][j], 0.1 + j * 0.35 + i * 0.05)).join("")).join("");
 }
 
-// The Eye: forty people in seven teams
+// The Eye: forty people in seven teams stand in the shape of an eye, and it looks around
 function eye() {
   const colors = [C.gold, C.blue, C.pink, C.green, C.ivory, "#a58bea", "#e8875a"];
-  const teams = colors.map((c, t) => {
-    const a = (t / 7) * Math.PI * 2 - Math.PI / 2;
-    const [x, y] = [240 + Math.cos(a) * 74, 204 + Math.sin(a) * 74];
-    const n = t < 5 ? 6 : 5;
-    return range(n, (i) => dot(x + Math.cos((i / n) * 6.283 + a) * 17, y + Math.sin((i / n) * 6.283 + a) * 17, 6, c, 0.8 + t * 0.16 + i * 0.04));
-  }).join("");
-  return `<path class="in" ${late(0.1)} d="M24 204Q240 -40 456 204Q240 448 24 204Z" fill="${C.deep}"/>${draw("M24 204Q240 -40 456 204Q240 448 24 204Z", C.gold, 0.2, 3)}<circle class="pop" ${late(0.4)} cx="240" cy="204" r="110" fill="#0d142b" stroke="${C.mid}" stroke-width="3"/><circle class="pop" ${late(0.6)} cx="240" cy="204" r="26" fill="${C.gold}"/><path class="in" ${late(0.8)} d="M231 202v-5a9 9 0 0 1 18 0v5M228 202h24v15h-24z" fill="none" stroke="${C.dark}" stroke-width="3.500" stroke-linejoin="round"/>${teams}`;
+  const lid = (k, side) => [(1 - k) ** 2 * 26 + 2 * k * (1 - k) * 240 + k * k * 454, 204 + side * 2 * k * (1 - k) * 262];
+  const fine = [...Array.from({ length: 200 }, (_, i) => lid(i / 200, -1)), ...Array.from({ length: 200 }, (_, i) => lid(1 - i / 200, 1))];
+  const steps = fine.map(([x, y], i) => Math.hypot(x - fine[(i + 1) % 400][0], y - fine[(i + 1) % 400][1]));
+  const total = steps.reduce((a, b) => a + b);
+  const people = [];
+  let far = 0;
+  fine.forEach((p, i) => {
+    if (far >= (people.length * total) / 26 - 0.001 && people.length < 26) people.push(p);
+    far += steps[i];
+  });
+  for (let i = 0; i < 14; i++) people.push([240 + Math.cos((i / 14) * 6.283) * 80, 204 + Math.sin((i / 14) * 6.283) * 80]);
+  const angle = ([x, y]) => (Math.atan2(y - 204, x - 240) + Math.PI * 2.5) % (Math.PI * 2);
+  people.sort((a, b) => angle(a) - angle(b));
+  const crowd = people.map(([x, y], i) => `<g class="pop" ${late(0.4 + i * 0.06)} fill="${colors[Math.floor((i * 7) / 40)]}"><rect x="${n1(x - 10)}" y="${n1(y - 1)}" width="20" height="13" rx="6"/><circle cx="${n1(x)}" cy="${n1(y - 8)}" r="6"/></g>`).join("");
+  return `${crowd}<g class="look"><circle class="pop" ${late(0.2)} cx="240" cy="204" r="42" fill="${C.mid}"/><circle class="pop" ${late(0.4)} cx="240" cy="204" r="28" fill="${C.gold}"/><path class="in" ${late(0.8)} d="M231 202v-5a9 9 0 0 1 18 0v5M228 202h24v15h-24z" fill="none" stroke="${C.dark}" stroke-width="3.500" stroke-linejoin="round"/></g>`;
 }
 
 // Each scene: how long it stays, a small title, the sentence, more words, the numbers and the drawing
 const SCENES = {
   home: [
-    [7, "About me", "Hi, I'm Amitha.", "I teach machines to learn, and they teach me patience.", [], portrait],
+    [8, "MS Artificial Intelligence, Columbia University", "Hi, I'm Amitha.", "I teach machines to learn, and they teach me patience. I enjoy hard problems, learning fast and building from the ground up.", [], portrait],
     [8.5, "Why AI", "A neural network starts out knowing nothing.", "It guesses, gets it wrong and tries again. I have been hooked on that since I was very young.", [], training],
-    [8.5, "Why AI", "I want to build AI that people can trust.", "That means models that protect your data, are hard to fool, and are small enough to use.", [], network],
+    [8.5, "Why AI", "I want to build AI that people can trust.", "I turn research into models that protect your data, are hard to fool, and are small enough to use.", [], network],
   ],
   mun: [
     [10, "Model United Nations", "I learned to chair a room full of opinions.", "I chaired UNGA, UNHRC and UNSC committees, and was Secretary General of VVMUN 2022.", [["40+", "conferences"], ["2,000+", "students trained"], ["250", "delegates led"]], assembly],
@@ -90,7 +98,7 @@ const SCENES = {
 export function makeStory(city, calm) {
   const box = document.createElement("div");
   box.className = "narrate";
-  box.setAttribute("aria-hidden", "true"); // the same words are in the panel and on the page
+  box.setAttribute("aria-hidden", "true"); // the page below says the same
   box.innerHTML = '<div class="bars"></div>';
   city.querySelector("canvas").after(box);
   const bars = box.firstChild;

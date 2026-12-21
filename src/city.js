@@ -813,6 +813,7 @@ function start() {
   // The last stop shows the whole city, and from then on every building can be opened.
   // The first six stops are on the globe. Three of them have bronze figures on the map.
   const GLOBE = 6;
+  // These stops are told in scenes, and then the journey goes on. With reduced motion they show their text instead.
   const SCENES = ["home", "mun", "lead"];
   const ORDER = ["home", "mun", "psg", "lead", "uni", "me", "vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
   const END = ORDER.length - 1;
@@ -949,7 +950,7 @@ function start() {
     if (i < GLOBE) {
       move = null;
       controls.enabled = false;
-      travel("globe", () => (SCENES.includes(id) ? globe.show(id, arrive) : globe.to(id, arrive)));
+      travel("globe", () => (SCENES.includes(id) ? globe.show(id, calm ? arrive : () => go(step + 1)) : globe.to(id, arrive)));
     } else if (where === "city") walk();
     else {
       globe.to("dive");
