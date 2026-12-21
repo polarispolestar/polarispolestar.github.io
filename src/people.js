@@ -769,11 +769,11 @@ export function makePeople(scene, renderer, calm) {
   // Each entry: how long it lasts, and what happens
   const LISTS = {
     home: (say) => [
-      [8.6, () => (put(["dance"], 0, 2.1), say("Bharatanatyam", "I started at five. 17 years later, I am a professional dancer."))],
+      [8.6, () => (put(["dance"], 0, 2.1), say("Bharatanatyam", "I started at five and completed my arangetram. 17 years later, I am a professional dancer."))],
       [6.4, () => (put(["sing"], 0, 2.1, 2.15), say("Singing", "I sing, too."))],
       [7, () => (put(["read"], 0, 1.9, 1.8), say("Reading", "I am a voracious reader. I truly enjoy dystopian novels and Sarah J. Maas."))],
       [6, () => (put(["play"], 0, 3), say("Squash", "Read the shot, then move."))],
-      [7, () => (put(["speak"], 0, 1.9), say("Model United Nations", "35+ conferences. Secretary General of VVMUN 2022, with 250 delegates."))],
+      [8, () => (put(["speak"], 0, 1.9), say("Model United Nations", "40+ conferences. Chaired UNGA, UNHRC and UNSC. Secretary General of VVMUN 2022. 2,000+ students trained."))],
       [7.4, () => (put(["lead"], 0, 4.4, 2.1), gather("school"), say("Student Body President", "Emerald Valley Public School, Salem. Elected from 2,000+ students."))],
       [0, () => (gather(), put(["dance", "sing", "read", "play", "speak", "lead"], 1.22, 7.7))],
     ],
