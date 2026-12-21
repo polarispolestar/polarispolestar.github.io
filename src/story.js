@@ -86,7 +86,7 @@ function eye() {
 const SCENES = {
   home: [
     [8, "MS Artificial Intelligence, Columbia University", "Hi, I'm Amitha.", "I teach machines to learn, and they teach me patience. I enjoy hard problems, learning fast and building from the ground up.", [], portrait],
-    [8.5, "Why AI", "A neural network starts out knowing nothing.", "It guesses, gets it wrong and tries again. I have been hooked on that since I was very young.", [], training],
+    [8.5, "Why AI", "A neural network starts out knowing nothing.", "It guesses, gets it wrong and tries again until it gets better. I like to learn the same way.", [], training],
     [8.5, "Why AI", "I want to build AI that people can trust.", "I turn research into models that protect your data, are hard to fool, and are small enough to use.", [], network],
   ],
   mun: [
