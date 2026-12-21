@@ -4,7 +4,7 @@ nav .name{margin-right:auto;font-size:1.05rem;white-space:nowrap}
 /* list */
 .blog{padding-top:3.5rem;padding-bottom:5rem;min-height:85vh}
 .blog h1{margin-bottom:.8rem}.blog .lead{color:var(--soft)}
-.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem}
+.posts{margin-top:1.75rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem}
 .post{display:flex;flex-direction:column;padding:1.2rem 1.3rem 1.5rem;background:var(--band);border:1px solid #3a4574;border-radius:8px;color:var(--ink);text-decoration:none;transition:transform .2s,border-color .2s}
 .post:hover{transform:translateY(-6px);border-color:var(--accent)}
 .post svg{width:100%;margin-bottom:.8rem;overflow:visible}
