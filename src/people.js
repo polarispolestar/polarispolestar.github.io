@@ -1,9 +1,12 @@
 // Small figures on the map: the person behind the page at Salem, and the teams at PSG.
-// The face, the hair and the shirt follow my GitHub picture. A pose is a set of points (hips, hands, feet).
+// The hair and the clothes follow my GitHub picture; the faces stay plain. A pose is a set of points (hips, hands, feet).
 // The arms and legs bend by themselves to reach them.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { Line2 } from "three/examples/jsm/lines/Line2.js";
+import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -11,7 +14,8 @@ const UP = V(0, 1, 0);
 const clamp = THREE.MathUtils.clamp;
 const ease = (k) => k * k * (3 - 2 * k);
 const soft = (color, more) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, metalness: 0, ...more });
-const SKIN = soft("#dc9c6c");
+const TONE = "#bd8159";
+const SKIN = soft(TONE);
 const HAIR = soft("#15131f");
 const BLUE = soft("#3d50d8");
 const PINK = soft("#c23a8e");
@@ -19,7 +23,6 @@ const GREY = soft("#59627f");
 const YELLOW = soft("#d9a531");
 const PAPER = soft("#cfc6b2");
 const STRING = soft("#aeb6c8");
-const PLATE = soft("#2c3a66");
 // Shirt and trousers
 const CLOTHES = { sing: ["#6a48a8", "#3a4266"], read: ["#b0702c", "#3a4266"], play: ["#c9ccd2", "#2b4a94"], speak: ["#27346a", "#27346a"], lead: ["#1f7a74", "#3a4266"], me: ["#333a70", "#4a6cae"] };
 const glow = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
@@ -124,9 +127,9 @@ const TALK = [[0, SPEAK], [0.5, raise], [1.7, raise], [2.2, SPEAK], [2.6, point1
 
 
 // Singing, leading and the story
-const sing1 = { ...STAND, ha: [-0.26, 1.1, 0.3], hb: [0.26, 1.1, 0.3], ea: [-0.8, -1, 0], eb: [0.8, -1, 0], head: [0, -0.06, 0.05] };
+const sing1 = { ...STAND, turn: [0.32], ha: [-0.26, 1.1, 0.3], hb: [0.26, 1.1, 0.3], ea: [-0.8, -1, 0], eb: [0.8, -1, 0], head: [0, -0.06, 0.05] };
 const singA = { ...sing1, hb: [0.56, 1.24, 0.24], lean: [0.02, 0], head: [0.25, -0.1, -0.08] };
-const singB = mirror(singA);
+const singB = { ...mirror(singA), turn: [0.32] };
 const singC = { ...sing1, ha: [-0.52, 1.42, 0.2], hb: [0.52, 1.42, 0.2], head: [0, -0.2, 0] };
 const SING = [[0, sing1], [0.9, singA], [1.5, singA], [2.4, sing1], [3.2, singB], [3.8, singB], [4.8, singC], [5.6, singC], [6.6, sing1]];
 
@@ -159,42 +162,28 @@ const picture = (w, h, draw) => {
   return map;
 };
 const print = (w, h, draw) => soft("#ffffff", { map: picture(w, h, draw), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
-const face = (singing) =>
-  print(512, 512, (x) => {
-    x.lineCap = "round";
-    const oval = (cx, cy, rx, ry, color) => {
-      x.fillStyle = color;
-      x.beginPath();
-      x.ellipse(cx, cy, rx, ry, 0, 0, 7);
-      x.fill();
-    };
-    const curve = (color, width, a, b, c) => {
-      x.strokeStyle = color;
-      x.lineWidth = width;
-      x.beginPath();
-      x.moveTo(...a);
-      x.quadraticCurveTo(...b, ...c);
-      x.stroke();
-    };
-    for (const s of [-1, 1]) {
-      const cx = 256 + s * 90;
-      oval(cx, 222, 24, 30, "#24130f");
-      oval(cx, 229, 15, 17, "#6b3a26");
-      oval(cx + 8, 210, 8, 8, "#ffffff");
-      curve("#17131f", 10, [cx - s * 28, 206], [cx, 176], [cx + s * 42, 196]);
-      curve("#17131f", 11, [cx - s * 34, 152], [cx + s * 8, 128], [cx + s * 46, 150]);
-    }
-    curve("#b87650", 8, [246, 292], [258, 302], [270, 292]);
-    if (singing) {
-      oval(256, 366, 36, 40, "#b8365a");
-      oval(256, 366, 25, 29, "#5a1626");
-    } else curve("#b8365a", 14, [192, 346], [256, 404], [320, 346]);
-  });
+// The size of a head next to the body of an adult. The parts of a head are measured before this.
+const SMALL = 0.64;
+// A head with a chin and a hint of a nose
+function skull(seg) {
+  const g = new THREE.SphereGeometry(1, seg, Math.max(8, seg >> 1));
+  const a = g.attributes.position;
+  for (let i = 0; i < a.count; i++) {
+    const [x, y, z] = [a.getX(i), a.getY(i), a.getZ(i)];
+    const low = Math.max(0, -y);
+    const nose = z > 0 ? Math.exp(-((x / 0.15) ** 2) - ((y + 0.17) / 0.2) ** 2) * 0.13 + Math.exp(-((x / 0.3) ** 2) - ((y + 0.62) / 0.14) ** 2) * 0.05 : 0;
+    a.setXYZ(i, x * 0.14 * (1 - 0.36 * low ** 1.6), y * 0.182, z * 0.152 * (1 - 0.2 * low ** 2) + (nose + 0.1 * low * low) * 0.152);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+// A limb that is thick at its start, full a little further on, and thin at its end
+const taper = (start, full, end, seg) => new THREE.LatheGeometry(new THREE.SplineCurve([[start, -0.5], [full, -0.2], [(full + end) / 2, 0.16], [end, 0.5]].map(([x, y]) => new THREE.Vector2(x, y))).getPoints(seg > 12 ? 16 : 3), seg);
 
 // The shirt from the hem to the neck, as [height, radius], and what is printed on it in the same measures
-const TRUNK = [[-0.15, 0.206], [-0.07, 0.194], [0.02, 0.17], [0.1, 0.143], [0.19, 0.128], [0.3, 0.143], [0.39, 0.158], [0.445, 0.142], [0.485, 0.09], [0.51, 0.05]];
+const TRUNK = [[-0.075, 0.163], [-0.03, 0.16], [0.03, 0.149], [0.1, 0.124], [0.19, 0.108], [0.3, 0.123], [0.39, 0.145], [0.445, 0.131], [0.485, 0.078], [0.51, 0.04]];
 // The squash T-shirt hangs straight and stops at the hips
-const TEE = [[-0.05, 0.176], [0.02, 0.174], [0.1, 0.166], [0.19, 0.16], [0.3, 0.161], [0.39, 0.164], [0.445, 0.145], [0.485, 0.09], [0.51, 0.055]];
+const TEE = [[-0.05, 0.158], [0.02, 0.154], [0.1, 0.143], [0.19, 0.136], [0.3, 0.141], [0.39, 0.149], [0.445, 0.133], [0.485, 0.08], [0.51, 0.046]];
 const outline = (list) => new THREE.CatmullRomCurve3(list.map(([y, r]) => V(r, y, 0))).getPoints(48);
 const trunk = outline(TRUNK);
 const tee = outline(TEE);
@@ -202,12 +191,12 @@ const both = (pts) => [pts, pts.map(([a, b]) => [-a, b])];
 const neckline = [[-0.052, 0.5], [0.052, 0.5], [0, 0.37]];
 const band = (low, high) => [[-0.5, low], [0.5, low], [0.5, high], [-0.5, high]];
 const PRINTS = {
-  me: [["#dc9c6c", [neckline]], ["#5a63a8", both([[0.045, 0.505], [0.075, 0.49], [0.1, 0.42], [0.055, 0.37], [0, 0.365]])], ["#1d2148", [[[-0.003, 0.37], [0.003, 0.37], [0.003, -0.15], [-0.003, -0.15]]]], ["#a5add8", [0.29, 0.19, 0.09, -0.01].map((y) => [[0.012, y], [0.024, y], [0.024, y + 0.012], [0.012, y + 0.012]])]],
-  sing: [["#dc9c6c", [neckline]], ["#9477cc", both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]])]],
-  read: [["#dc9c6c", [neckline]], ["#d39a58", [...both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]]), band(-0.15, -0.115)]]],
+  me: [[TONE, [neckline]], ["#5a63a8", both([[0.045, 0.505], [0.075, 0.49], [0.1, 0.42], [0.055, 0.37], [0, 0.365]])], ["#1d2148", [[[-0.003, 0.37], [0.003, 0.37], [0.003, -0.08], [-0.003, -0.08]]]], ["#a5add8", [0.29, 0.2, 0.11, 0.02].map((y) => [[0.012, y], [0.024, y], [0.024, y + 0.012], [0.012, y + 0.012]])]],
+  sing: [[TONE, [neckline]], ["#9477cc", both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]])]],
+  read: [[TONE, [neckline]], ["#d39a58", [...both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]]), band(-0.08, -0.055)]]],
   play: [["#2b4a94", [band(0.474, 0.52)]]],
-  speak: [["#d3d6de", [[[-0.06, 0.505], [0.06, 0.505], [0, 0.2]]]], ["#dc9c6c", [neckline]], ["#40519a", both([[0.05, 0.505], [0.08, 0.49], [0.1, 0.38], [0.055, 0.28], [0, 0.2]])], ["#141b3c", [[[-0.003, 0.2], [0.003, 0.2], [0.003, -0.15], [-0.003, -0.15]]]]],
-  lead: [["#d3d6de", [[[-0.06, 0.505], [0.06, 0.505], [0, 0.22]]]], ["#dc9c6c", [neckline]], ["#2f9a92", both([[0.05, 0.505], [0.08, 0.49], [0.1, 0.39], [0.055, 0.3], [0, 0.22]])], ["#12504c", [[[-0.003, 0.22], [0.003, 0.22], [0.003, -0.15], [-0.003, -0.15]]]], ["#d9a531", [[[0.075, 0.345], [0.1, 0.345], [0.1, 0.32], [0.0875, 0.305], [0.075, 0.32]]]]],
+  speak: [["#d3d6de", [[[-0.06, 0.505], [0.06, 0.505], [0, 0.2]]]], [TONE, [neckline]], ["#40519a", both([[0.05, 0.505], [0.08, 0.49], [0.1, 0.38], [0.055, 0.28], [0, 0.2]])], ["#141b3c", [[[-0.003, 0.2], [0.003, 0.2], [0.003, -0.08], [-0.003, -0.08]]]]],
+  lead: [["#d3d6de", [[[-0.06, 0.505], [0.06, 0.505], [0, 0.22]]]], [TONE, [neckline]], ["#2f9a92", both([[0.05, 0.505], [0.08, 0.49], [0.1, 0.39], [0.055, 0.3], [0, 0.22]])], ["#12504c", [[[-0.003, 0.22], [0.003, 0.22], [0.003, -0.08], [-0.003, -0.08]]]], ["#d9a531", [[[0.075, 0.345], [0.1, 0.345], [0.1, 0.32], [0.0875, 0.305], [0.075, 0.32]]]]],
 };
 const cut = (look) => (look === "play" ? tee : trunk);
 const shirtMap = (look) =>
@@ -238,7 +227,7 @@ const shirtMap = (look) =>
 // The Bharatanatyam dancer has a costume of her own: a pleated fan, temple jewellery, flowers and a long plait
 function dancer() {
   const mat = (color, more) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0, userData: { shine: 0.36 }, ...more });
-  const skin = mat("#a8683f");
+  const skin = SKIN;
   const black = mat("#17100f", { roughness: 0.45 });
   const gold = mat("#f0b53c", { roughness: 0.3, metalness: 0.35, emissive: "#6b4200", emissiveIntensity: 0.5 });
   const white = mat("#c9c4ba");
@@ -259,59 +248,52 @@ function dancer() {
   body.add(torso, head);
 
   // From the hips (0) to the neck (0.54)
-  add(torso, cone(0.165, 0.115), green, [0, 0.33, 0], [1, 0.26, 0.68]);
-  add(torso, ball, green, [0, 0.45, 0], [0.168, 0.07, 0.112]);
-  add(torso, cone(0.115, 0.16), pink, [0, 0.1, 0], [1, 0.22, 0.74]);
-  add(torso, ball, pink, [0, 0, 0], [0.165, 0.11, 0.125]);
-  add(torso, rod, skin, [0, 0.54, 0], [0.05, 0.12, 0.05]);
+  const cloth = (list, m) => add(torso, new THREE.LatheGeometry(outline(list).map((p) => new THREE.Vector2(p.x, p.y)), 40), m, [0, 0, 0], [1, 1, 0.74]);
+  cloth([[0.17, 0.108], [0.24, 0.112], [0.32, 0.13], [0.39, 0.148], [0.445, 0.135], [0.48, 0.085], [0.5, 0.05]], green);
+  cloth([[-0.09, 0.09], [-0.04, 0.142], [0.03, 0.152], [0.1, 0.13], [0.2, 0.108]], pink);
+  add(torso, rod, skin, [0, 0.53, 0], [0.036, 0.12, 0.036]);
 
   // Head
-  add(head, ball, skin, [0, 0, 0], [0.158, 0.178, 0.158]);
-  add(head, new THREE.SphereGeometry(1, 28, 18, 0, Math.PI * 2, 0, 1.75), black, [0, 0.018, -0.018], [0.172, 0.182, 0.17]).rotation.x = -0.62;
-  for (const s of [-1, 1]) {
-    add(head, ball, white, [s * 0.058, 0.005, 0.14], [0.03, 0.022, 0.014]);
-    add(head, ball, dark, [s * 0.058, 0.005, 0.15], [0.016, 0.02, 0.01]);
-    add(head, rod, black, [s * 0.06, 0.05, 0.146], [0.006, 0.052, 0.006]).rotation.z = Math.PI / 2 - s * 0.16;
-    add(head, ball, skin, [s * 0.158, -0.01, 0], [0.02, 0.036, 0.024]);
-  }
-  add(head, ball, skin, [0, -0.03, 0.158], [0.016, 0.02, 0.016]);
-  add(head, new THREE.TorusGeometry(0.034, 0.008, 8, 20, 2.4), red, [0, -0.062, 0.143]).rotation.z = -Math.PI / 2 - 1.2;
-  const plait = Array.from({ length: 11 }, (_, i) => add(body, ball, i % 3 === 2 ? gold : black, [0, 0, 0], 0.05 - i * 0.002));
+  head.scale.setScalar(SMALL);
+  add(head, skull(40), skin);
+  add(head, new THREE.SphereGeometry(1, 28, 18, 0, Math.PI * 2, 0, 1.75), black, [0, 0.018, -0.018], [0.158, 0.186, 0.17]).rotation.x = -0.62;
+  for (const s of [-1, 1]) add(head, ball, skin, [s * 0.142, -0.01, 0], [0.02, 0.036, 0.024]);
+  const plait = Array.from({ length: 11 }, (_, i) => add(body, ball, i % 3 === 2 ? gold : black, [0, 0, 0], 0.031 - i * 0.0013));
 
   // Temple jewellery, flowers and a red mark
-  for (let i = -4; i <= 4; i++) add(head, ball, gold, [Math.sin(i * 0.29) * 0.17, 0.092 + Math.cos(i * 0.29) * 0.03, Math.cos(i * 0.29) * 0.135], 0.015);
+  for (let i = -4; i <= 4; i++) add(head, ball, gold, [Math.sin(i * 0.29) * 0.158, 0.092 + Math.cos(i * 0.29) * 0.03, Math.cos(i * 0.29) * 0.135], 0.015);
   add(head, ball, gold, [0, 0.082, 0.156], [0.018, 0.026, 0.01]);
   add(head, ball, red, [0, 0.045, 0.16], [0.011, 0.014, 0.007]);
   for (let i = 0; i < 13; i++) {
     const a = (i / 12) * Math.PI;
     add(head, ball, i % 4 === 3 ? orange : white, [Math.cos(a) * 0.16, 0.06 + Math.sin(a) * 0.13, -0.09], 0.028);
   }
-  for (const s of [-1, 1]) add(head, ball, gold, [s * 0.166, -0.06, 0.015], [0.022, 0.034, 0.022]);
-  for (const [r, y] of [[0.075, 0.475], [0.1, 0.44]]) add(torso, new THREE.TorusGeometry(r, 0.012, 8, 32), gold, [0, y, 0.028]).rotation.x = 1.15;
-  add(torso, new THREE.TorusGeometry(0.135, 0.02, 8, 36), gold, [0, 0.185, 0], [1, 0.76, 1]).rotation.x = Math.PI / 2;
-  add(torso, new THREE.BoxGeometry(0.075, 0.33, 0.012), mat(FAN), [0.01, 0.335, 0.108]).rotation.set(-0.12, 0, 0.62);
+  for (const s of [-1, 1]) add(head, ball, gold, [s * 0.15, -0.062, 0.01], [0.02, 0.034, 0.02]);
+  for (const [r, y] of [[0.062, 0.482], [0.088, 0.445]]) add(torso, new THREE.TorusGeometry(r, 0.008, 8, 40), gold, [0, y, 0.028]).rotation.x = 1.15;
+  add(torso, new THREE.TorusGeometry(0.112, 0.013, 8, 40), gold, [0, 0.185, 0], [1, 0.76, 1]).rotation.x = Math.PI / 2;
+  add(torso, new THREE.BoxGeometry(0.058, 0.3, 0.012), mat(FAN), [0.005, 0.325, 0.098]).rotation.set(-0.14, 0, 0.6);
 
   // Arms and legs
   const limb = (r1, r2, r3, m1, m2, end) => {
-    const o = { up: add(body, cone(r2, r1), m1), down: add(body, cone(r3, r2), m2), joint: add(body, ball, m1, [0, 0, 0], r2 * 1.02), start: add(body, ball, m1, [0, 0, 0], r1 * 1.02), end };
+    const o = { up: add(body, taper(r1, r1, r2, 28), m1), down: add(body, taper(r2, r2 * 0.97, r3, 28), m2), joint: add(body, ball, m1, [0, 0, 0], r2), start: add(body, ball, m1, [0, 0, 0], r1), end };
     body.add(end);
     return o;
   };
   const hand = () => {
     const h = new THREE.Group();
-    add(h, ball, skin, [0, 0.03, 0], [0.036, 0.055, 0.024]);
-    add(h, ball, red, [0, 0.076, 0], [0.026, 0.026, 0.018]);
+    add(h, ball, skin, [0, 0.032, 0], [0.024, 0.046, 0.015]);
+    add(h, ball, red, [0, 0.082, 0], [0.016, 0.036, 0.011]);
     return h;
   };
   const foot = () => {
     const f = new THREE.Group();
-    add(f, ball, skin, [0, 0, 0.055], [0.052, 0.045, 0.115]);
-    add(f, ball, red, [0, -0.004, 0.13], [0.04, 0.03, 0.045]);
+    add(f, ball, skin, [0, -0.012, 0.05], [0.036, 0.032, 0.1]);
+    add(f, ball, red, [0, -0.02, 0.115], [0.03, 0.02, 0.04]);
     return f;
   };
-  const arms = [0, 1].map(() => limb(0.056, 0.044, 0.034, green, skin, hand()));
-  const legs = [0, 1].map(() => limb(0.11, 0.0875, 0.075, pink, pink, foot()));
-  const rings = [0, 1, 2, 3].map((i) => add(body, rod, gold, [0, 0, 0], i < 2 ? [0.042, 0.05, 0.042] : [0.075, 0.07, 0.075]));
+  const arms = [0, 1].map(() => limb(0.044, 0.034, 0.022, green, skin, hand()));
+  const legs = [0, 1].map(() => limb(0.088, 0.064, 0.044, pink, pink, foot()));
+  const rings = [0, 1, 2, 3].map((i) => add(body, rod, gold, [0, 0, 0], i < 2 ? [0.028, 0.045, 0.028] : [0.05, 0.05, 0.05]));
 
   // The pleated fan of the costume opens between the knees
   const PLEATS = 22;
@@ -341,12 +323,12 @@ function dancer() {
     torso.rotation.set(s.lean[1] * 2, 0, -s.lean[0] * 2);
     torso.updateMatrix();
     const on = (x, y, z) => V(x, y, z).applyMatrix4(torso.matrix);
-    head.position.copy(on(0, 0.73, 0.015));
+    head.position.copy(on(0, 0.668, 0.012));
     head.rotation.set(s.head[1], s.head[0], s.head[2]);
     head.updateMatrix();
     const knees = [];
     [["ha", "ea", "fa", "ka", -1], ["hb", "eb", "fb", "kb", 1]].forEach(([h, e, f, k, side], i) => {
-      const sh = on(side * 0.178, 0.445, 0);
+      const sh = on(side * 0.146, 0.425, 0);
       const wrist = p(s[h]);
       const elbow = bend(sh, wrist, 0.27, 0.26, p(s[e]));
       const arm = arms[i];
@@ -388,7 +370,7 @@ function dancer() {
     plait.forEach((o, i) => {
       const k = i / plait.length;
       const start = V(0, -0.04, -0.18).applyMatrix4(head.matrix);
-      o.position.set(start.x + Math.sin(t * 4 - k * 2) * 0.05 * k - s.head[0] * 0.1 * k, start.y - 0.72 * k, start.z - Math.sin(k * 3) * 0.04);
+      o.position.set(start.x + Math.sin(t * 4 - k * 2) * 0.05 * k - s.head[0] * 0.1 * k, start.y - 0.6 * k, start.z - Math.sin(k * 3) * 0.04);
     });
   }
   return { g, pose };
@@ -411,60 +393,57 @@ function figure(look, { person = true, long = true } = {}) {
 
   const profile = (person ? cut(look) : trunk.filter((_, i) => i % 6 === 0)).map((p) => new THREE.Vector2(p.x, p.y));
   add(torso, new THREE.LatheGeometry(profile, seg, Math.PI), person ? soft("#ffffff", { map: shirtMap(look), side: THREE.DoubleSide }) : shirt, [0, 0, 0], [1, 1, 0.72]);
-  add(torso, ball, trousers, [0, -0.02, 0], look === "play" ? [0.164, 0.11, 0.118] : [0.152, 0.1, 0.108]);
-  add(torso, rod, SKIN, [0, 0.54, 0], [0.046, 0.13, 0.046]);
+  add(torso, ball, trousers, [0, -0.02, 0], look === "play" ? [0.148, 0.11, 0.108] : [0.142, 0.1, 0.1]);
+  add(torso, rod, SKIN, [0, 0.53, 0], [0.035, 0.12, 0.035]);
 
-  // The head and the face
-  add(head, ball, SKIN, [0, 0, 0], [0.15, 0.18, 0.15]);
-  if (person) add(head, new THREE.SphereGeometry(1.004, 40, 32, Math.PI / 2 - 1, 2, 0.9, 1.6), face(look === "sing"), [0, 0, 0], [0.15, 0.18, 0.15]);
-  else {
-    for (const s of [-1, 1]) add(head, ball, HAIR, [s * 0.052, 0.005, 0.138], [0.014, 0.018, 0.01]);
-    add(head, new THREE.TorusGeometry(0.045, 0.007, 4, 7, 2), HAIR, [0, -0.045, 0.137]).rotation.z = Math.PI + 0.57;
-  }
+  // The head
+  head.scale.setScalar(SMALL);
+  add(head, skull(person ? 40 : 12), SKIN);
 
   // Hair, with the blue and the pink streak
-  const cap = add(head, new THREE.SphereGeometry(1, seg, person ? 24 : 8, 0, Math.PI * 2, 0, 1.72), HAIR, [0, 0.02, -0.012], [0.166, 0.184, 0.168]);
+  const cap = add(head, new THREE.SphereGeometry(1, seg, person ? 24 : 8, 0, Math.PI * 2, 0, 1.72), HAIR, [0, 0.02, -0.012], [0.157, 0.188, 0.17]);
   cap.rotation.x = -0.5;
   if (person)
     for (const [s, m] of [[-1, BLUE], [1, PINK]]) {
-      const streak = add(head, new THREE.SphereGeometry(1, 10, 24, Math.PI / 2 + s * 0.7 - 0.11, 0.22, 0, 1.72), m, cap.position.toArray(), [0.1675, 0.1855, 0.1695]);
+      const streak = add(head, new THREE.SphereGeometry(1, 10, 24, Math.PI / 2 + s * 0.7 - 0.11, 0.22, 0, 1.72), m, cap.position.toArray(), [0.1585, 0.1895, 0.1715]);
       streak.rotation.copy(cap.rotation);
     }
   if (!tied && long) {
     const side = 0.98;
-    const lock = [[0.148, -0.2], [0.166, -0.225], [0.186, -0.205], [0.176, -0.12], [0.17, -0.02], [0.163, 0.05], [0.148, 0.05]];
+    const lock = [[0.14, -0.33], [0.165, -0.36], [0.188, -0.33], [0.182, -0.2], [0.166, -0.05], [0.156, 0.05], [0.14, 0.05]];
     add(head, new THREE.LatheGeometry(lock.map(([r, y]) => new THREE.Vector2(r, y)), seg, side, Math.PI * 2 - side * 2), HAIR, [0, 0, -0.008]);
     for (const [s, m] of [[-1, BLUE], [1, PINK]]) {
-      add(head, ball, HAIR, [s * 0.139, -0.07, 0.08], [0.027, 0.148, 0.03]).rotation.z = s * 0.07;
-      if (person) add(head, ball, m, [s * 0.146, -0.065, 0.1], [0.013, 0.12, 0.014]).rotation.z = s * 0.07;
+      add(head, ball, HAIR, [s * 0.137, -0.12, 0.07], [0.026, 0.21, 0.034]).rotation.z = s * 0.1;
+      if (person) add(head, ball, m, [s * 0.146, -0.12, 0.092], [0.011, 0.18, 0.014]).rotation.z = s * 0.1;
     }
   } else {
-    add(head, ball, HAIR, [0, -0.03, -0.05], [0.146, 0.13, 0.116]);
-    for (const s of [-1, 1]) add(head, ball, SKIN, [s * 0.15, -0.015, 0.012], [0.018, 0.034, 0.024]);
+    add(head, ball, HAIR, [0, -0.03, -0.05], [0.138, 0.13, 0.122]);
+    for (const s of [-1, 1]) add(head, ball, SKIN, [s * 0.14, -0.015, 0.012], [0.018, 0.034, 0.024]);
   }
-  const tail = look === "play" ? [0, 1, 2, 3, 4, 5].map((i) => add(body, ball, HAIR, [0, 0, 0], 0.056 - i * 0.006)) : [];
+  const tail = look === "play" ? [0, 1, 2, 3, 4, 5].map((i) => add(body, ball, HAIR, [0, 0, 0], 0.036 - i * 0.004)) : [];
 
   // Arms and legs
   const limb = (r1, r2, r3, m1, m2, end) => {
-    const o = { up: add(body, cone(r2, r1), m1), down: add(body, cone(r3, r2), m2), joint: add(body, ball, m1, [0, 0, 0], r2 * 1.01), start: add(body, ball, m1, [0, 0, 0], r1 * 1.01), end };
+    const o = { up: add(body, taper(r1, r1, r2, seg), m1), down: add(body, taper(r2, r2 * 0.96, r3, seg), m2), joint: add(body, ball, m1, [0, 0, 0], r2), start: add(body, ball, m1, [0, 0, 0], r1), end };
     body.add(end);
     return o;
   };
   const hand = () => {
     const h = new THREE.Group();
-    add(h, ball, SKIN, [0, 0.032, 0], [0.034, 0.054, 0.024]);
-    add(h, ball, SKIN, [0.028, 0.026, 0.01], [0.012, 0.03, 0.012]).rotation.z = -0.6;
+    add(h, ball, SKIN, [0, 0.032, 0], [0.023, 0.044, 0.014]);
+    add(h, ball, SKIN, [0, 0.078, 0.003], [0.017, 0.038, 0.01]);
+    add(h, ball, SKIN, [0.021, 0.036, 0.008], [0.008, 0.028, 0.008]).rotation.z = -0.5;
     return h;
   };
   const foot = () => {
     const f = new THREE.Group();
-    add(f, ball, look === "play" ? GREY : HAIR, [0, 0, 0.05], [0.05, 0.045, 0.11]);
+    add(f, ball, look === "play" ? GREY : HAIR, [0, -0.012, 0.048], [0.036, 0.036, 0.1]);
     return f;
   };
-  const arms = [0, 1].map(() => limb(0.053, 0.043, look === "play" ? 0.031 : 0.036, look === "play" ? SKIN : shirt, look === "play" ? SKIN : shirt, hand()));
+  const arms = [0, 1].map(() => limb(look === "play" ? 0.036 : 0.043, look === "play" ? 0.029 : 0.036, look === "play" ? 0.021 : 0.028, look === "play" ? SKIN : shirt, look === "play" ? SKIN : shirt, hand()));
   // Short, loose sleeves with a blue edge
-  const sleeves = look === "play" ? [0, 1].map(() => [add(body, ball, shirt, [0, 0, 0], 0.063), add(body, cone(0.069, 0.062), shirt), add(body, cone(0.0715, 0.0705), trousers)]) : [];
-  const legs = [0, 1].map(() => limb(0.083, 0.068, 0.058, trousers, trousers, foot()));
+  const sleeves = look === "play" ? [0, 1].map(() => [add(body, ball, shirt, [0, 0, 0], 0.05), add(body, cone(0.054, 0.049), shirt), add(body, cone(0.056, 0.0555), trousers)]) : [];
+  const legs = [0, 1].map(() => limb(0.077, 0.055, 0.043, trousers, trousers, foot()));
 
   let racket = null;
   if (look === "play") {
@@ -487,11 +466,11 @@ function figure(look, { person = true, long = true } = {}) {
     torso.rotation.set(s.lean[1] * 2, 0, -s.lean[0] * 2);
     torso.updateMatrix();
     const on = (x, y, z) => V(x, y, z).applyMatrix4(torso.matrix);
-    head.position.copy(on(0, 0.735, 0.012));
+    head.position.copy(on(0, 0.668, 0.012));
     head.rotation.set(s.head[1], s.head[0], s.head[2]);
     head.updateMatrix();
     [["ha", "ea", "fa", "ka", -1], ["hb", "eb", "fb", "kb", 1]].forEach(([h, e, f, k, side], i) => {
-      const sh = on(side * 0.158, 0.418, 0);
+      const sh = on(side * 0.145, 0.42, 0);
       const wrist = p(s[h]);
       const elbow = bend(sh, wrist, 0.27, 0.26, p(s[e]));
       const arm = arms[i];
@@ -522,7 +501,7 @@ function figure(look, { person = true, long = true } = {}) {
     tail.forEach((o, i) => {
       const k = i / tail.length;
       const start = V(0, 0.05, -0.17).applyMatrix4(head.matrix);
-      o.position.set(start.x + Math.sin(t * 4 - k * 2) * 0.05 * k, start.y - 0.26 * k, start.z - Math.sin(k * 3) * 0.05);
+      o.position.set(start.x + Math.sin(t * 4 - k * 2) * 0.05 * k, start.y - 0.24 * k, start.z - Math.sin(k * 3) * 0.05);
     });
     if (racket) {
       racket.position.copy(arms[1].end.position);
@@ -562,12 +541,19 @@ export function makePeople(scene, renderer, calm) {
   edge.position.set(3, 3, -4);
   stage.add(sun, sun.target, edge, edge.target);
 
-  const plate = new THREE.CylinderGeometry(0.5, 0.52, 0.05, 72).translate(0, -0.025, 0);
+  // Everyone stands in a soft pool of light
+  const pool = new THREE.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2);
+  const light = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: picture(256, 256, (x) => {
+    const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    for (const [k, c] of [[0, "#2a3654"], [0.45, "#151c2e"], [0.8, "#06080f"], [1, "#000000"]]) g.addColorStop(k, c);
+    x.fillStyle = g;
+    x.fillRect(0, 0, 256, 256);
+  }) });
   const actor = (look, moves) => {
     const f = look === "dance" ? dancer() : figure(look);
     const g = new THREE.Group();
     g.add(f.g);
-    add(g, plate, PLATE);
+    add(g, pool, light);
     stage.add(g);
     return { ...f, moves, box: g, want: 0, pop: 0, x: 0, goX: 0, t: 0 };
   };
@@ -576,28 +562,21 @@ export function makePeople(scene, renderer, calm) {
   const line = new THREE.CylinderGeometry(1, 1, 1, 12);
   const dot = new THREE.SphereGeometry(1, 20, 14);
 
-  // Singing: a microphone on a stand, and notes that float up
+  // Singing: a microphone on a stand, and the voice as waves
   add(cast.sing.box, line, GREY, [0, 0.012, 0.36], [0.12, 0.024, 0.12]);
-  add(cast.sing.box, line, GREY, [0, 0.7, 0.36], [0.011, 1.36, 0.011]);
-  const mic = add(cast.sing.box, line, HAIR, [0, 1.4, 0.32], [0.022, 0.13, 0.022]);
+  add(cast.sing.box, line, GREY, [0, 0.66, 0.36], [0.008, 1.28, 0.008]);
+  const mic = add(cast.sing.box, line, HAIR, [0, 1.32, 0.33], [0.016, 0.11, 0.016]);
   mic.rotation.x = -0.6;
-  add(cast.sing.box, dot, GREY, [0, 1.455, 0.28], 0.036);
-  const notes = ["#6f86e8", "#d9a531", "#cf5aa4", "#6f86e8", "#d9a531", "#cf5aa4"].map((c, i) => {
-    const n = new THREE.Group();
-    const m = soft(c);
-    add(n, dot, m, [0, 0, 0], [0.05, 0.038, 0.03]).rotation.z = 0.4;
-    add(n, line, m, [0.042, 0.1, 0], [0.009, 0.2, 0.009]);
-    if (i % 2) add(n, new RoundedBoxGeometry(0.075, 0.03, 0.018, 2, 0.006), m, [0.076, 0.185, 0]).rotation.z = -0.5;
-    else {
-      add(n, dot, m, [0.15, 0, 0], [0.05, 0.038, 0.03]).rotation.z = 0.4;
-      add(n, line, m, [0.192, 0.1, 0], [0.009, 0.2, 0.009]);
-      add(n, new RoundedBoxGeometry(0.168, 0.034, 0.02, 2, 0.006), m, [0.117, 0.195, 0]);
-    }
-    cast.sing.box.add(n);
-    return n;
+  add(cast.sing.box, dot, GREY, [0, 1.365, 0.3], 0.026);
+  const waves = [["#8fa8ff", 0.75, 2.2], ["#e2b566", 0.6, 1.6], ["#cf6fae", 0.5, 1.6]].map(([color, opacity, linewidth]) => {
+    const o = new Line2(new LineGeometry(), new LineMaterial({ color, linewidth, transparent: true, opacity, depthWrite: false }));
+    o.frustumCulled = false;
+    cast.sing.box.add(o);
+    return o;
   });
+  const wavePoints = new Array(3 * 97);
 
-  // Reading: a pile of books, an open book whose pages turn, and stars that float out of the story
+  // Reading: a pile of books, an open book whose pages turn, and sparks of light that rise from the story
   const nook = new THREE.Group();
   nook.rotation.y = SIT.turn[0];
   cast.read.box.add(nook);
@@ -630,13 +609,7 @@ export function makePeople(scene, renderer, calm) {
     leaf(block, PAPER, a);
   }
   const page = leaf(new THREE.PlaneGeometry(0.18, 0.29).translate(0.09, 0.02, 0), soft("#d8d0be", { side: THREE.DoubleSide }), 0);
-  const starShape = new THREE.Shape(Array.from({ length: 10 }, (_, i) => new THREE.Vector2(Math.sin((i * Math.PI) / 5), Math.cos((i * Math.PI) / 5)).multiplyScalar(i % 2 ? 0.022 : 0.05)));
-  const moonShape = new THREE.Shape();
-  moonShape.absarc(0, 0, 0.075, 0.9, Math.PI * 2 - 0.9, false);
-  moonShape.absarc(0.047 + 0.028, 0, 0.0655, Math.PI * 2 - 1.98, 1.98, true);
-  const solid = (shape) => new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2, curveSegments: 24 });
-  const star = solid(starShape);
-  const wonders = [YELLOW, "moon", soft("#8fa2ee"), YELLOW, soft("#cf5aa4"), YELLOW].map((m) => (m === "moon" ? add(cast.read.box, solid(moonShape), YELLOW) : add(cast.read.box, star, m)));
+  const wonders = Array.from({ length: 16 }, (_, i) => add(cast.read.box, dot, glow(i % 4 === 3 ? "#9db2ff" : "#f0cf8e")));
 
   // Squash: the front wall of the court and the ball
   const court = new THREE.Group();
@@ -863,21 +836,27 @@ export function makePeople(scene, renderer, calm) {
     }
     court.visible = act.alone && !calm;
     if (court.visible) path(cast.play.t, shot.position);
-    notes.forEach((n, i) => {
-      const k = calm ? 0.3 + (i % 3) * 0.2 : (cast.sing.t * 0.22 + i / notes.length) % 1;
-      const s = i % 2 ? 1 : -1;
-      n.position.set(s * (0.36 + k * 0.3 + Math.sin(k * 7 + i) * 0.05), 1.3 + k * 0.6, 0.15);
-      n.scale.setScalar(Math.max(0.001, Math.min(1, k * 6, (1 - k) * 5)));
-      n.visible = !calm || i < 3;
-    });
+    for (const o of waves) o.visible = act.alone;
+    if (cast.sing.box.visible && act.alone)
+      waves.forEach((o, n) => {
+        const swell = 0.055 + 0.035 * Math.sin(clock * 1.7 + n);
+        for (let i = 0; i <= 96; i++) {
+          const u = i / 48 - 1;
+          const y = Math.sin(u * (9 + n * 2.5) - clock * (2.4 + n * 0.5) + n * 2) * swell * (1 - u * u) ** 1.5 * 1.5;
+          wavePoints[i * 3] = u * 1.05;
+          wavePoints[i * 3 + 1] = 1.36 + y;
+          wavePoints[i * 3 + 2] = -0.16 - n * 0.03;
+        }
+        o.geometry.setPositions(wavePoints);
+      });
     const turnNow = ease(clamp(((cast.read.t % PAGE) - 0.3) / 0.7, 0, 1));
     page.rotation.y = Math.PI - 0.34 - turnNow * (Math.PI - 0.68);
     wonders.forEach((o, i) => {
-      const k = calm ? 0.35 + (i % 3) * 0.2 : (cast.read.t * 0.16 + i / wonders.length) % 1;
-      const s = i % 2 ? 1 : -1;
-      o.position.set(0.14 + s * (0.1 + Math.sqrt(k) * 0.42 + Math.sin(k * 6 + i) * 0.03), 0.98 + k * 0.72, 0.3 - k * 0.2);
-      o.rotation.set(0, Math.sin(k * 5 + i) * 0.5, Math.sin(k * 4 + i) * 0.4);
-      o.scale.setScalar(Math.max(0.001, Math.min(1, k * 5, (1 - k) * 4)));
+      const k = calm ? (i + 0.5) / 16 : (cast.read.t * 0.13 + i * 0.618) % 1;
+      const a = i * 2.4 + k * 2.2;
+      o.position.set(0.14 + Math.cos(a) * (0.05 + k * 0.3), 0.95 + k * 0.85, 0.3 + Math.sin(a) * 0.12 - k * 0.15);
+      o.scale.setScalar(0.006 + (i % 3) * 0.003);
+      o.material.opacity = Math.min(1, k * 6, (1 - k) * 2) * 0.9;
     });
     cast.speak.box.updateMatrixWorld(true);
     card.position.setFromMatrixPosition(cast.speak.hand.matrixWorld);
