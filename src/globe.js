@@ -106,11 +106,60 @@ export function makeGlobe(city, renderer, calm) {
     }
     const line = new Line2(new LineGeometry().setPositions(pts), new LineMaterial({ color, linewidth: 2.2 }));
     line.frustumCulled = false;
-    line.userData = { drawn: 0, want: 0 };
+    line.userData = { drawn: 0, want: 0, pts };
     scene.add(line);
     return line;
   };
   const routes = { psg: route("salem", "psg", 0.004, "#e2b566"), uni: route("psg", "uni", 0.16, "#e2b566") };
+
+  // The aeroplane that draws the line from Coimbatore to New York. Its nose points along z and its top along y.
+  const plane = new THREE.Group();
+  {
+    const paint = new THREE.MeshBasicMaterial({ color: "#f3ead6" });
+    const shade = new THREE.MeshBasicMaterial({ color: "#c9b48a" });
+    const wing = (pts, m, y) => {
+      const s = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)));
+      const o = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }), m);
+      o.rotation.x = Math.PI / 2;
+      o.position.y = y;
+      plane.add(o);
+      return o;
+    };
+    const hull = [[0, -1], [0.05, -0.92], [0.1, -0.6], [0.125, -0.2], [0.125, 0.5], [0.1, 0.78], [0.05, 0.95], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y));
+    const tube = new THREE.Mesh(new THREE.LatheGeometry(hull, 20), paint);
+    tube.rotation.x = Math.PI / 2;
+    plane.add(tube);
+    wing([[0, 0.34], [0.98, -0.3], [0.98, -0.46], [0, -0.14], [-0.98, -0.46], [-0.98, -0.3]], shade, 0.01);
+    wing([[0, -0.62], [0.4, -0.88], [0.4, -1], [0, -0.9], [-0.4, -1], [-0.4, -0.88]], shade, 0.05);
+    const fin = wing([[0.1, -0.58], [0.42, -0.94], [0.42, -1.04], [0.1, -0.96]], paint, 0);
+    fin.rotation.set(Math.PI / 2, -Math.PI / 2, 0);
+    fin.position.x = 0.015;
+  }
+  plane.visible = false;
+  scene.add(plane);
+  const nose = new THREE.Vector3();
+  const top = new THREE.Vector3();
+  const wingSide = new THREE.Vector3();
+  const facing = new THREE.Matrix4();
+  // Put the aeroplane at this share of the way
+  function fly(k) {
+    const { pts } = routes.uni.userData;
+    const f = clamp(k, 0, 1) * 120;
+    const i = Math.min(119, Math.floor(f));
+    const from = nose.fromArray(pts, i * 3).clone();
+    nose.fromArray(pts, i * 3 + 3);
+    plane.position.copy(from).lerp(nose, f - i);
+    nose.sub(from).normalize();
+    // Turn its top a little towards the viewer, so that its shape stays clear
+    top.copy(plane.position).normalize().add(wingSide.copy(camera.position).sub(plane.position).normalize());
+    wingSide.crossVectors(top, nose).normalize();
+    top.crossVectors(nose, wingSide);
+    plane.quaternion.setFromRotationMatrix(facing.makeBasis(wingSide, top, nose));
+    // The same size on the screen from every distance, and smaller at take-off and landing
+    const px = wide() ? 25 : 19;
+    plane.scale.setScalar((px * plane.position.distanceTo(camera.position) * 2 * Math.tan(16 * RAD)) / H * clamp(Math.min(k, 1 - k) * 14, 0, 1));
+    plane.visible = plane.scale.x > 1e-4;
+  }
 
   // ---------- place names ----------
   const pins = Object.entries(PLACES).map(([id, p]) => {
@@ -179,8 +228,10 @@ export function makeGlobe(city, renderer, calm) {
     drag.lat = drag.lon = 0;
     step = id;
     const far = Math.hypot(VIEWS[id]().lat - from.lat, VIEWS[id]().lon - from.lon);
-    const time = id === "name" ? 2.6 : id === "dive" ? 1.5 : clamp(1.6 + far / 55, 1.8, 4);
-    trip = { t: calm ? 1 : 0, time, from, far, done };
+    const flight = id === "uni" && far > 90;
+    const time = flight ? 6 : id === "name" ? 2.6 : id === "dive" ? 1.5 : clamp(1.6 + far / 55, 1.8, 4);
+    trip = { t: calm ? 1 : 0, time, from, far, done, flight };
+    lap = 0;
     routes.psg.userData.want = id === "psg" || id === "uni" || id === "me" ? 1 : 0;
     routes.uni.userData.want = id === "uni" || id === "me" || id === "dive" ? 1 : 0;
   }
@@ -193,6 +244,7 @@ export function makeGlobe(city, renderer, calm) {
   }
 
   let ground = "salem";
+  let lap = 0;
   const v = new THREE.Vector3();
   function frame(dt) {
     if (trip) {
@@ -217,12 +269,22 @@ export function makeGlobe(city, renderer, calm) {
     ground = SOLO[step] || TALK[step] || ground;
     people.frame(dt, camera, pins.find((p) => p.id === ground).pos, room());
 
+    plane.visible = false;
     for (const line of Object.values(routes)) {
       const u = line.userData;
       const speed = line === routes.uni ? 0.3 : 0.8;
-      u.drawn = calm ? u.want : u.want ? Math.min(1, u.drawn + dt * speed) : Math.max(0, u.drawn - dt * 3);
+      if (trip?.flight && line === routes.uni) {
+        // The aeroplane leaves and lands with the camera
+        u.drawn = clamp((ease(trip.t) - 0.04) / 0.94, 0, 1);
+        fly(u.drawn);
+      } else u.drawn = calm ? u.want : u.want ? Math.min(1, u.drawn + dt * speed) : Math.max(0, u.drawn - dt * 3);
       line.visible = u.drawn > 0.005;
       line.geometry.instanceCount = Math.max(1, Math.round(120 * u.drawn));
+    }
+    if (step === "me" && !trip) {
+      // With the whole journey in view, it keeps flying
+      lap = calm ? 0.42 : (lap + dt / 9) % 1.12;
+      fly(lap);
     }
     for (const p of pins) {
       v.copy(p.pos);
