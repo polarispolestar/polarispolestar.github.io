@@ -18,11 +18,10 @@ const PINK = soft("#c23a8e");
 const GREY = soft("#59627f");
 const YELLOW = soft("#d9a531");
 const PAPER = soft("#cfc6b2");
-const RED = soft("#b02a48");
 const STRING = soft("#aeb6c8");
 const PLATE = soft("#2c3a66");
 // Shirt and trousers
-const CLOTHES = { dance: ["#a32036", "#a32036"], sing: ["#6a48a8", "#3a4266"], read: ["#b0702c", "#3a4266"], play: ["#c9ccd2", "#2b4a94"], speak: ["#27346a", "#27346a"], lead: ["#1f7a74", "#3a4266"], me: ["#333a70", "#4a6cae"] };
+const CLOTHES = { sing: ["#6a48a8", "#3a4266"], read: ["#b0702c", "#3a4266"], play: ["#c9ccd2", "#2b4a94"], speak: ["#27346a", "#27346a"], lead: ["#1f7a74", "#3a4266"], me: ["#333a70", "#4a6cae"] };
 const glow = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
 
 const add = (to, geo, m, pos = [0, 0, 0], size = 1) => {
@@ -200,7 +199,6 @@ const neckline = [[-0.052, 0.5], [0.052, 0.5], [0, 0.37]];
 const band = (low, high) => [[-0.5, low], [0.5, low], [0.5, high], [-0.5, high]];
 const PRINTS = {
   me: [["#dc9c6c", [neckline]], ["#5a63a8", both([[0.045, 0.505], [0.075, 0.49], [0.1, 0.42], [0.055, 0.37], [0, 0.365]])], ["#1d2148", [[[-0.003, 0.37], [0.003, 0.37], [0.003, -0.15], [-0.003, -0.15]]]], ["#a5add8", [0.29, 0.19, 0.09, -0.01].map((y) => [[0.012, y], [0.024, y], [0.024, y + 0.012], [0.012, y + 0.012]])]],
-  dance: [["#dc9c6c", [neckline]], ["#d9a531", [...both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]]), [[-0.1, 0.46], [-0.07, 0.47], [0.13, 0.12], [0.11, 0.08]], band(0.075, 0.105), band(-0.15, -0.12)]]],
   sing: [["#dc9c6c", [neckline]], ["#9477cc", both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]])]],
   read: [["#dc9c6c", [neckline]], ["#d39a58", [...both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]]), band(-0.15, -0.115)]]],
   play: [["#dc9c6c", [neckline]], ["#2b4a94", [...both([[0.05, 0.505], [0.07, 0.5], [0, 0.335], [0, 0.37]]), band(0.17, 0.195)]]],
@@ -231,6 +229,165 @@ const shirtMap = (look) =>
     }
   });
 
+// The Bharatanatyam dancer has a costume of her own: a pleated fan, temple jewellery, flowers and a long plait
+function dancer() {
+  const mat = (color, more) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0, userData: { shine: 0.36 }, ...more });
+  const skin = mat("#a8683f");
+  const black = mat("#17100f", { roughness: 0.45 });
+  const gold = mat("#f0b53c", { roughness: 0.3, metalness: 0.35, emissive: "#6b4200", emissiveIntensity: 0.5 });
+  const white = mat("#c9c4ba");
+  const orange = mat("#ff8a2a");
+  const dark = new THREE.MeshBasicMaterial({ color: "#120b0b" });
+  const red = mat("#c8203a");
+  const green = mat("#0f8f6b");
+  const pink = mat("#c2185b");
+  const FAN = "#e0326e";
+  const ball = new THREE.SphereGeometry(1, 28, 20);
+  const rod = new THREE.CylinderGeometry(1, 1, 1, 24);
+  const cone = (top, low) => new THREE.CylinderGeometry(top, low, 1, 28);
+  const g = new THREE.Group();
+  const body = new THREE.Group();
+  const torso = new THREE.Group();
+  const head = new THREE.Group();
+  g.add(body);
+  body.add(torso, head);
+
+  // From the hips (0) to the neck (0.54)
+  add(torso, cone(0.165, 0.115), green, [0, 0.33, 0], [1, 0.26, 0.68]);
+  add(torso, ball, green, [0, 0.45, 0], [0.168, 0.07, 0.112]);
+  add(torso, cone(0.115, 0.16), pink, [0, 0.1, 0], [1, 0.22, 0.74]);
+  add(torso, ball, pink, [0, 0, 0], [0.165, 0.11, 0.125]);
+  add(torso, rod, skin, [0, 0.54, 0], [0.05, 0.12, 0.05]);
+
+  // Head
+  add(head, ball, skin, [0, 0, 0], [0.158, 0.178, 0.158]);
+  add(head, new THREE.SphereGeometry(1, 28, 18, 0, Math.PI * 2, 0, 1.75), black, [0, 0.018, -0.018], [0.172, 0.182, 0.17]).rotation.x = -0.62;
+  for (const s of [-1, 1]) {
+    add(head, ball, white, [s * 0.058, 0.005, 0.14], [0.03, 0.022, 0.014]);
+    add(head, ball, dark, [s * 0.058, 0.005, 0.15], [0.016, 0.02, 0.01]);
+    add(head, rod, black, [s * 0.06, 0.05, 0.146], [0.006, 0.052, 0.006]).rotation.z = Math.PI / 2 - s * 0.16;
+    add(head, ball, skin, [s * 0.158, -0.01, 0], [0.02, 0.036, 0.024]);
+  }
+  add(head, ball, skin, [0, -0.03, 0.158], [0.016, 0.02, 0.016]);
+  add(head, new THREE.TorusGeometry(0.034, 0.008, 8, 20, 2.4), red, [0, -0.062, 0.143]).rotation.z = -Math.PI / 2 - 1.2;
+  const plait = Array.from({ length: 11 }, (_, i) => add(body, ball, i % 3 === 2 ? gold : black, [0, 0, 0], 0.05 - i * 0.002));
+
+  // Temple jewellery, flowers and a red mark
+  for (let i = -4; i <= 4; i++) add(head, ball, gold, [Math.sin(i * 0.29) * 0.17, 0.092 + Math.cos(i * 0.29) * 0.03, Math.cos(i * 0.29) * 0.135], 0.015);
+  add(head, ball, gold, [0, 0.082, 0.156], [0.018, 0.026, 0.01]);
+  add(head, ball, red, [0, 0.045, 0.16], [0.011, 0.014, 0.007]);
+  for (let i = 0; i < 13; i++) {
+    const a = (i / 12) * Math.PI;
+    add(head, ball, i % 4 === 3 ? orange : white, [Math.cos(a) * 0.16, 0.06 + Math.sin(a) * 0.13, -0.09], 0.028);
+  }
+  for (const s of [-1, 1]) add(head, ball, gold, [s * 0.166, -0.06, 0.015], [0.022, 0.034, 0.022]);
+  for (const [r, y] of [[0.075, 0.475], [0.1, 0.44]]) add(torso, new THREE.TorusGeometry(r, 0.012, 8, 32), gold, [0, y, 0.028]).rotation.x = 1.15;
+  add(torso, new THREE.TorusGeometry(0.135, 0.02, 8, 36), gold, [0, 0.185, 0], [1, 0.76, 1]).rotation.x = Math.PI / 2;
+  add(torso, new THREE.BoxGeometry(0.075, 0.33, 0.012), mat(FAN), [0.01, 0.335, 0.108]).rotation.set(-0.12, 0, 0.62);
+
+  // Arms and legs
+  const limb = (r1, r2, r3, m1, m2, end) => {
+    const o = { up: add(body, cone(r2, r1), m1), down: add(body, cone(r3, r2), m2), joint: add(body, ball, m1, [0, 0, 0], r2 * 1.02), start: add(body, ball, m1, [0, 0, 0], r1 * 1.02), end };
+    body.add(end);
+    return o;
+  };
+  const hand = () => {
+    const h = new THREE.Group();
+    add(h, ball, skin, [0, 0.03, 0], [0.036, 0.055, 0.024]);
+    add(h, ball, red, [0, 0.076, 0], [0.026, 0.026, 0.018]);
+    return h;
+  };
+  const foot = () => {
+    const f = new THREE.Group();
+    add(f, ball, skin, [0, 0, 0.055], [0.052, 0.045, 0.115]);
+    add(f, ball, red, [0, -0.004, 0.13], [0.04, 0.03, 0.045]);
+    return f;
+  };
+  const arms = [0, 1].map(() => limb(0.056, 0.044, 0.034, green, skin, hand()));
+  const legs = [0, 1].map(() => limb(0.11, 0.0875, 0.075, pink, pink, foot()));
+  const rings = [0, 1, 2, 3].map((i) => add(body, rod, gold, [0, 0, 0], i < 2 ? [0.042, 0.05, 0.042] : [0.075, 0.07, 0.075]));
+
+  // The pleated fan of the costume opens between the knees
+  const PLEATS = 22;
+  const geo = new THREE.BufferGeometry();
+  const color = [];
+  const index = [];
+  const silk = new THREE.Color(FAN);
+  const hem = new THREE.Color("#f0b53c");
+  for (let i = 0; i <= PLEATS; i++) for (const c of [silk, silk, hem, hem]) color.push(c.r, c.g, c.b);
+  for (let i = 0; i < PLEATS; i++)
+    for (let j = 0; j < 3; j++) {
+      const a = i * 4 + j;
+      index.push(a, a + 1, a + 4, a + 1, a + 5, a + 4);
+    }
+  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((PLEATS + 1) * 12), 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
+  geo.setIndex(index);
+  const fan = add(body, geo, mat("#ffffff", { vertexColors: true, side: THREE.DoubleSide, flatShading: true }));
+  fan.frustumCulled = false;
+
+  const p = (n) => V(n[0], n[1], n[2]);
+  const q = V(0, 0, 0);
+  function pose(s, t = 0) {
+    body.rotation.y = s.turn[0];
+    const hip = p(s.hip);
+    torso.position.copy(hip);
+    torso.rotation.set(s.lean[1] * 2, 0, -s.lean[0] * 2);
+    torso.updateMatrix();
+    const on = (x, y, z) => V(x, y, z).applyMatrix4(torso.matrix);
+    head.position.copy(on(0, 0.73, 0.015));
+    head.rotation.set(s.head[1], s.head[0], s.head[2]);
+    head.updateMatrix();
+    const knees = [];
+    [["ha", "ea", "fa", "ka", -1], ["hb", "eb", "fb", "kb", 1]].forEach(([h, e, f, k, side], i) => {
+      const sh = on(side * 0.178, 0.445, 0);
+      const wrist = p(s[h]);
+      const elbow = bend(sh, wrist, 0.27, 0.26, p(s[e]));
+      const arm = arms[i];
+      stretch(arm.up, sh, elbow);
+      stretch(arm.down, elbow, wrist);
+      arm.start.position.copy(sh);
+      arm.joint.position.copy(elbow);
+      arm.end.position.copy(wrist);
+      arm.end.quaternion.copy(arm.down.quaternion);
+
+      const top = on(side * 0.085, -0.02, 0);
+      const ankle = p(s[f]);
+      const knee = bend(top, ankle, 0.42, 0.42, p(s[k]));
+      const leg = legs[i];
+      stretch(leg.up, top, knee);
+      stretch(leg.down, knee, ankle);
+      leg.start.position.copy(top);
+      leg.joint.position.copy(knee);
+      leg.end.position.copy(ankle);
+      leg.end.rotation.y = Math.atan2(s[k][0], s[k][2]) * 0.8;
+      knees.push(knee);
+      rings[i].position.lerpVectors(elbow, wrist, 0.86);
+      rings[i].quaternion.copy(arm.down.quaternion);
+      rings[i + 2].position.lerpVectors(knee, ankle, 0.86);
+      rings[i + 2].quaternion.copy(leg.down.quaternion);
+    });
+    const a = fan.geometry.attributes.position;
+    const from = on(0, 0.04, 0.12);
+    const [l, r] = knees;
+    const drop = V((l.x + r.x) / 2, Math.min(l.y, r.y) - 0.24, Math.max(l.z, r.z) + 0.06);
+    for (let i = 0; i <= PLEATS; i++) {
+      const k = i / PLEATS;
+      q.copy(l).multiplyScalar((1 - k) ** 2).addScaledVector(drop, 2 * k * (1 - k)).addScaledVector(r, k * k);
+      const fold = (i % 2 ? 0.03 : -0.012) + 0.05;
+      [0, 0.8, 0.82, 1].forEach((m, j) => a.setXYZ(i * 4 + j, from.x + (q.x - from.x) * m, from.y + (q.y - from.y) * m, from.z + (q.z - from.z) * m + fold * m));
+    }
+    a.needsUpdate = true;
+    fan.geometry.computeVertexNormals();
+    plait.forEach((o, i) => {
+      const k = i / plait.length;
+      const start = V(0, -0.04, -0.18).applyMatrix4(head.matrix);
+      o.position.set(start.x + Math.sin(t * 4 - k * 2) * 0.05 * k - s.head[0] * 0.1 * k, start.y - 0.72 * k, start.z - Math.sin(k * 3) * 0.04);
+    });
+  }
+  return { g, pose };
+}
+
 // look: which clothes. person: false for the plain people in a crowd
 function figure(look, { person = true, long = true } = {}) {
   const seg = person ? 36 : 10;
@@ -244,7 +401,7 @@ function figure(look, { person = true, long = true } = {}) {
   const ball = new THREE.SphereGeometry(1, seg, person ? 24 : 7);
   const rod = new THREE.CylinderGeometry(1, 1, 1, seg);
   const cone = (top, low) => new THREE.CylinderGeometry(top, low, 1, seg);
-  const tied = look === "dance" || look === "play";
+  const tied = look === "play";
 
   const profile = (person ? trunk : trunk.filter((_, i) => i % 6 === 0)).map((p) => new THREE.Vector2(p.x, p.y));
   add(torso, new THREE.LatheGeometry(profile, seg, Math.PI), person ? soft("#ffffff", { map: shirtMap(look), side: THREE.DoubleSide }) : shirt, [0, 0, 0], [1, 1, 0.72]);
@@ -279,12 +436,6 @@ function figure(look, { person = true, long = true } = {}) {
     add(head, ball, HAIR, [0, -0.03, -0.05], [0.146, 0.13, 0.116]);
     for (const s of [-1, 1]) add(head, ball, SKIN, [s * 0.15, -0.015, 0.012], [0.018, 0.034, 0.024]);
   }
-  if (look === "dance") {
-    add(head, ball, HAIR, [0, 0.04, -0.19], 0.072);
-    add(head, new THREE.TorusGeometry(0.06, 0.015, 10, 32), YELLOW, [0, 0.04, -0.165]);
-    add(head, ball, RED, [0, 0.05, 0.146], [0.01, 0.013, 0.006]);
-    for (const s of [-1, 1]) add(head, ball, YELLOW, [s * 0.158, -0.06, 0.016], [0.014, 0.022, 0.014]);
-  }
   const tail = look === "play" ? [0, 1, 2, 3, 4, 5].map((i) => add(body, ball, HAIR, [0, 0, 0], 0.056 - i * 0.006)) : [];
 
   // Arms and legs
@@ -301,13 +452,11 @@ function figure(look, { person = true, long = true } = {}) {
   };
   const foot = () => {
     const f = new THREE.Group();
-    add(f, ball, look === "dance" ? SKIN : look === "play" ? GREY : HAIR, [0, 0, 0.05], [0.05, 0.045, 0.11]);
+    add(f, ball, look === "play" ? GREY : HAIR, [0, 0, 0.05], [0.05, 0.045, 0.11]);
     return f;
   };
   const arms = [0, 1].map(() => limb(0.053, 0.043, look === "play" ? 0.031 : 0.036, shirt, look === "play" ? SKIN : shirt, hand()));
   const legs = [0, 1].map(() => limb(0.083, 0.068, 0.058, trousers, trousers, foot()));
-  // Gold cuffs on the dancer's trousers and sleeves
-  const cuffs = look === "dance" ? [0, 1, 2, 3].map((i) => add(body, rod, YELLOW, [0, 0, 0], i < 2 ? [0.041, 0.035, 0.041] : [0.064, 0.05, 0.064])) : [];
 
   let racket = null;
   if (look === "play") {
@@ -354,12 +503,6 @@ function figure(look, { person = true, long = true } = {}) {
       leg.joint.position.copy(knee);
       leg.end.position.copy(ankle);
       leg.end.rotation.y = Math.atan2(s[k][0], s[k][2]) * 0.8;
-      if (cuffs.length) {
-        cuffs[i].position.lerpVectors(elbow, wrist, 0.92);
-        cuffs[i].quaternion.copy(arm.down.quaternion);
-        cuffs[i + 2].position.lerpVectors(knee, ankle, 0.92);
-        cuffs[i + 2].quaternion.copy(leg.down.quaternion);
-      }
     });
     tail.forEach((o, i) => {
       const k = i / tail.length;
@@ -406,7 +549,7 @@ export function makePeople(scene, renderer, calm) {
 
   const plate = new THREE.CylinderGeometry(0.5, 0.52, 0.05, 72).translate(0, -0.025, 0);
   const actor = (look, moves) => {
-    const f = figure(look);
+    const f = look === "dance" ? dancer() : figure(look);
     const g = new THREE.Group();
     g.add(f.g);
     add(g, plate, PLATE);
@@ -586,7 +729,7 @@ export function makePeople(scene, renderer, calm) {
   stage.add(web);
   const show = { orrery: [0, 0], coins: [0, 0], web: [0, 0] }; // [now, goal]
 
-  for (const o of [stage]) o.traverse((n) => { for (const m of [n.material].flat()) if (m?.isMeshStandardMaterial) { m.envMap = env; m.envMapIntensity = 0.55; } });
+  for (const o of [stage]) o.traverse((n) => { for (const m of [n.material].flat()) if (m?.isMeshStandardMaterial) { m.envMap = env; m.envMapIntensity = m.userData.shine ?? 0.55; } });
 
   // ---------- the sequences ----------
   let act = null;
