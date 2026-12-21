@@ -36,16 +36,18 @@ function portrait() {
   return `<clipPath id="face"><circle cx="240" cy="204" r="132"/></clipPath><image class="in" ${late(0.1)} href="/images/amitha.png" x="108" y="72" width="264" height="264" clip-path="url(#face)"/>${draw("M240 52A152 152 0 1 1 239.9 52", C.gold, 0.3, 3)}`;
 }
 
-// Math: 9 squares and 16 squares make 25 squares
-function squares() {
-  const u = 34;
-  const [x, y] = [172, 255];
-  const grid = (n, [px, py], [ax, ay], [bx, by], color, d) => range(n * n, (k) => {
-    const [i, j] = [k % n, Math.floor(k / n)];
-    const corner = (a, b) => `${n1(px + (i + a) * ax + (j + b) * bx)} ${n1(py + (i + a) * ay + (j + b) * by)}`;
-    return `<path class="pop" ${late(d + k * 0.05)} d="M${corner(0.06, 0.06)}L${corner(0.94, 0.06)}L${corner(0.94, 0.94)}L${corner(0.06, 0.94)}Z" fill="${color}"/>`;
-  });
-  return grid(3, [x, y], [0, -u], [-u, 0], C.blue, 0.7) + grid(4, [x, y], [u, 0], [0, u], C.pink, 1.3) + grid(5, [x, y - 3 * u], [u * 0.8, u * 0.6], [u * 0.6, -u * 0.8], C.gold, 2.3) + draw(`M${x} ${y}V${y - 3 * u}L${x + 4 * u} ${y}Z`, C.ivory, 0.1, 4);
+// Training: the error is high and noisy at first, and then it falls
+function training() {
+  const [x0, y0] = [62, 340];
+  const point = (i) => {
+    const k = i / 60;
+    const noise = (Math.sin(i * 2.3) + Math.sin(i * 5.1 + 1)) * 17 * Math.exp(-k * 2.6);
+    return [x0 + 12 + k * 350, y0 - 22 - 232 * Math.exp(-k * 4.2) - noise];
+  };
+  const line = Array.from({ length: 61 }, (_, i) => point(i).map(n1).join(" ")).join("L");
+  const [ex, ey] = point(60);
+  const label = (x, y, d, text, more = "") => `<text class="in" ${late(d)} x="${x}" y="${y}" fill="#b9c2dd" font-size="19" ${more}>${text}</text>`;
+  return `<path class="in" ${late(2.8)} d="M${line}V${y0}H${x0 + 12}Z" fill="${C.deep}"/>${draw(`M${x0} 60V${y0}H436`, "#5a6cab", 0.1, 2.5)}<path class="draw" style="--d:.7s;animation-duration:3.2s" pathLength="1" d="M${line}" fill="none" stroke="${C.gold}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>${dot(ex, ey, 9, C.pink, 3.7)}${label(x0, 44, 0.4, "Mistakes")}${label(436, y0 + 28, 0.4, "Practice", 'text-anchor="end"')}`;
 }
 
 // A small neural network
@@ -75,9 +77,9 @@ function eye() {
 // Each scene: how long it stays, a small title, the sentence, more words, the numbers and the drawing
 const SCENES = {
   home: [
-    [6.5, "About me", "Hi, I'm Amitha.", "I like math, hard problems and building things that help people.", [], portrait],
-    [8, "Why AI", "I have always liked solving problems.", "Math was where it started. Computers gave me bigger problems to work on.", [], squares],
-    [8, "Why AI", "Then I found the beautiful math behind AI.", "I started learning about it at a very young age, and I was hooked.", [], network],
+    [7, "About me", "Hi, I'm Amitha.", "I teach machines to learn, and they teach me patience.", [], portrait],
+    [8.5, "Why AI", "A neural network starts out knowing nothing.", "It guesses, gets it wrong and tries again. I have been hooked on that since I was very young.", [], training],
+    [8.5, "Why AI", "I want to build AI that people can trust.", "That means models that protect your data, are hard to fool, and are small enough to use.", [], network],
   ],
   mun: [
     [10, "Model United Nations", "I learned to chair a room full of opinions.", "I chaired UNGA, UNHRC and UNSC committees, and was Secretary General of VVMUN 2022.", [["40+", "conferences"], ["2,000+", "students trained"], ["250", "delegates led"]], assembly],
