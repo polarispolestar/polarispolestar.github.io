@@ -7,7 +7,6 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { makeGlobe } from "./globe.js";
-import { makeMusic } from "./music.js";
 
 const city = document.getElementById("city");
 const canvas = document.getElementById("scene");
@@ -1014,14 +1013,6 @@ function start() {
   $("back").disabled = true;
   $("next").addEventListener("click", () => globe.skip() || go(step + 1));
   $("back").addEventListener("click", () => go(step - 1));
-  const music = makeMusic();
-  $("music").addEventListener("click", (e) => {
-    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
-    e.currentTarget.setAttribute("aria-pressed", on);
-    e.currentTarget.textContent = on ? "Music on" : "Play music";
-    music.set(on);
-  });
-  document.addEventListener("visibilitychange", () => music.set(!document.hidden && $("music").getAttribute("aria-pressed") === "true"));
   city.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight" && step < END) globe.skip() || go(step + 1);
     if (e.key === "ArrowLeft") go(step - 1);
