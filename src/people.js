@@ -4,9 +4,6 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { Line2 } from "three/examples/jsm/lines/Line2.js";
-import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
-import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -24,7 +21,7 @@ const YELLOW = soft("#d9a531");
 const PAPER = soft("#cfc6b2");
 const STRING = soft("#aeb6c8");
 // Shirt and trousers
-const CLOTHES = { sing: ["#6a48a8", "#3a4266"], read: ["#b0702c", "#3a4266"], play: ["#c9ccd2", "#2b4a94"], speak: ["#27346a", "#27346a"], lead: ["#1f7a74", "#3a4266"], me: ["#333a70", "#4a6cae"] };
+const CLOTHES = { read: ["#b0702c", "#3a4266"], play: ["#c9ccd2", "#2b4a94"], speak: ["#27346a", "#27346a"], lead: ["#1f7a74", "#3a4266"], me: ["#333a70", "#4a6cae"] };
 const glow = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
 
 const add = (to, geo, m, pos = [0, 0, 0], size = 1) => {
@@ -124,15 +121,6 @@ const raise = { ...SPEAK, hb: [0.36, 1.62, 0.14], eb: [1, -0.5, 0.2], head: [0.1
 const point1 = { ...SPEAK, ha: [-0.5, 1.22, 0.4], ea: [-0.6, -1, 0], head: [-0.4, 0, 0.05] };
 const point2 = { ...SPEAK, ha: [-0.22, 1.24, 0.5], ea: [-0.8, -1, 0], head: [0.35, 0.04, 0] };
 const TALK = [[0, SPEAK], [0.5, raise], [1.7, raise], [2.2, SPEAK], [2.6, point1], [3.2, point2], [3.7, point1], [4.2, point2], [4.7, SPEAK]];
-
-
-// Singing, leading and the story
-const sing1 = { ...STAND, turn: [0.32], ha: [-0.26, 1.1, 0.3], hb: [0.26, 1.1, 0.3], ea: [-0.8, -1, 0], eb: [0.8, -1, 0], head: [0, -0.06, 0.05] };
-const singA = { ...sing1, hb: [0.56, 1.24, 0.24], lean: [0.02, 0], head: [0.25, -0.1, -0.08] };
-const singB = { ...mirror(singA), turn: [0.32] };
-const singC = { ...sing1, ha: [-0.52, 1.42, 0.2], hb: [0.52, 1.42, 0.2], head: [0, -0.2, 0] };
-const SING = [[0, sing1], [0.9, singA], [1.5, singA], [2.4, sing1], [3.2, singB], [3.8, singB], [4.8, singC], [5.6, singC], [6.6, sing1]];
-
 // Reading, on a pile of books. One hand turns the page.
 const SIT = { ...STAND, turn: [0.4], hip: [0, 0.52, -0.06], lean: [0, 0.03], head: [0, 0.3, 0], ha: [-0.19, 0.84, 0.3], hb: [0.19, 0.84, 0.3], ea: [-0.7, -1, -0.2], eb: [0.7, -1, -0.2], fa: [-0.1, 0.05, 0.4], fb: [0.1, 0.05, 0.4], ka: [-0.12, 1, 1], kb: [0.12, 1, 1] };
 const PAGE = 2.8;
@@ -192,7 +180,6 @@ const neckline = [[-0.052, 0.5], [0.052, 0.5], [0, 0.37]];
 const band = (low, high) => [[-0.5, low], [0.5, low], [0.5, high], [-0.5, high]];
 const PRINTS = {
   me: [[TONE, [neckline]], ["#5a63a8", both([[0.045, 0.505], [0.075, 0.49], [0.1, 0.42], [0.055, 0.37], [0, 0.365]])], ["#1d2148", [[[-0.003, 0.37], [0.003, 0.37], [0.003, -0.08], [-0.003, -0.08]]]], ["#a5add8", [0.29, 0.2, 0.11, 0.02].map((y) => [[0.012, y], [0.024, y], [0.024, y + 0.012], [0.012, y + 0.012]])]],
-  sing: [[TONE, [neckline]], ["#9477cc", both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]])]],
   read: [[TONE, [neckline]], ["#d39a58", [...both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]]), band(-0.08, -0.055)]]],
   play: [["#2b4a94", [band(0.474, 0.52)]]],
   speak: [["#d3d6de", [[[-0.06, 0.505], [0.06, 0.505], [0, 0.2]]]], [TONE, [neckline]], ["#40519a", both([[0.05, 0.505], [0.08, 0.49], [0.1, 0.38], [0.055, 0.28], [0, 0.2]])], ["#141b3c", [[[-0.003, 0.2], [0.003, 0.2], [0.003, -0.08], [-0.003, -0.08]]]]],
@@ -557,24 +544,10 @@ export function makePeople(scene, renderer, calm) {
     stage.add(g);
     return { ...f, moves, box: g, want: 0, pop: 0, x: 0, goX: 0, t: 0 };
   };
-  const cast = { dance: actor("dance", DANCE), sing: actor("sing", SING), read: actor("read", READ), play: actor("play", SQUASH), speak: actor("speak", TALK), lead: actor("lead", LEAD), me: actor("me", HOLD) };
+  const cast = { dance: actor("dance", DANCE), read: actor("read", READ), play: actor("play", SQUASH), speak: actor("speak", TALK), lead: actor("lead", LEAD), me: actor("me", HOLD) };
   const all = Object.values(cast);
   const line = new THREE.CylinderGeometry(1, 1, 1, 12);
   const dot = new THREE.SphereGeometry(1, 20, 14);
-
-  // Singing: a microphone on a stand, and the voice as waves
-  add(cast.sing.box, line, GREY, [0, 0.012, 0.36], [0.12, 0.024, 0.12]);
-  add(cast.sing.box, line, GREY, [0, 0.66, 0.36], [0.008, 1.28, 0.008]);
-  const mic = add(cast.sing.box, line, HAIR, [0, 1.32, 0.33], [0.016, 0.11, 0.016]);
-  mic.rotation.x = -0.6;
-  add(cast.sing.box, dot, GREY, [0, 1.365, 0.3], 0.026);
-  const waves = [["#8fa8ff", 0.75, 2.2], ["#e2b566", 0.6, 1.6], ["#cf6fae", 0.5, 1.6]].map(([color, opacity, linewidth]) => {
-    const o = new Line2(new LineGeometry(), new LineMaterial({ color, linewidth, transparent: true, opacity, depthWrite: false }));
-    o.frustumCulled = false;
-    cast.sing.box.add(o);
-    return o;
-  });
-  const wavePoints = new Array(3 * 97);
 
   // Reading: a pile of books, an open book whose pages turn, and sparks of light that rise from the story
   const nook = new THREE.Group();
@@ -743,12 +716,11 @@ export function makePeople(scene, renderer, calm) {
   const LISTS = {
     home: (say) => [
       [8.6, () => (put(["dance"], 0, 2.1), say("Bharatanatyam", "I started at five and completed my arangetram. 17 years later, I am a professional dancer."))],
-      [6.4, () => (put(["sing"], 0, 2.1, 2.15), say("Singing", "I sing, too."))],
       [7, () => (put(["read"], 0, 1.9, 1.8), say("Reading", "I am a voracious reader. I truly enjoy dystopian novels and Sarah J. Maas."))],
       [6, () => (put(["play"], 0, 3), say("Squash", "Read the shot, then move."))],
       [8, () => (put(["speak"], 0, 1.9), say("Model United Nations", "40+ conferences. Chaired UNGA, UNHRC and UNSC. Secretary General of VVMUN 2022. 2,000+ students trained."))],
       [7.4, () => (put(["lead"], 0, 4.4, 2.1), gather("school"), say("Student Body President", "Emerald Valley Public School, Salem. Elected from 2,000+ students."))],
-      [0, () => (gather(), put(["dance", "sing", "read", "play", "speak", "lead"], 1.22, 7.7))],
+      [0, () => (gather(), put(["dance", "read", "play", "speak", "lead"], 1.22, 6.5))],
     ],
     story: (say) => [
       [5.4, () => (put(["me"], 0, 2.4, 2.2), mine(HOLD), only("orrery"), say("In sixth grade, we were asked to draw the solar system. I built one."))],
@@ -836,19 +808,6 @@ export function makePeople(scene, renderer, calm) {
     }
     court.visible = act.alone && !calm;
     if (court.visible) path(cast.play.t, shot.position);
-    for (const o of waves) o.visible = act.alone;
-    if (cast.sing.box.visible && act.alone)
-      waves.forEach((o, n) => {
-        const swell = 0.055 + 0.035 * Math.sin(clock * 1.7 + n);
-        for (let i = 0; i <= 96; i++) {
-          const u = i / 48 - 1;
-          const y = Math.sin(u * (9 + n * 2.5) - clock * (2.4 + n * 0.5) + n * 2) * swell * (1 - u * u) ** 1.5 * 1.5;
-          wavePoints[i * 3] = u * 1.05;
-          wavePoints[i * 3 + 1] = 1.36 + y;
-          wavePoints[i * 3 + 2] = -0.16 - n * 0.03;
-        }
-        o.geometry.setPositions(wavePoints);
-      });
     const turnNow = ease(clamp(((cast.read.t % PAGE) - 0.3) / 0.7, 0, 1));
     page.rotation.y = Math.PI - 0.34 - turnNow * (Math.PI - 0.68);
     wonders.forEach((o, i) => {
