@@ -12,7 +12,7 @@ It is a single page. There is nothing to install or build, except for the 3D cit
 | `stories.js` | Opens a story on top of the page |
 | `blog/` | The blog. `blog.js` runs the steps of a post, and each post has its own script |
 | `blog/train.py` | Trains the small network of the image post and writes `net.js` |
-| `src/` | Source of the globe and the 3D city |
+| `src/` | Source of the globe, the figurines (`people.js`) and the 3D city |
 | `city.js` | Built version of the globe and the city |
 | `papers/`, `images/` | PDFs and pictures |
 

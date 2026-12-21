@@ -157,3 +157,10 @@ nav .wrap{max-width:none;align-items:baseline;justify-content:flex-end;padding-l
 .reading,.reading body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.story[open]{animation:none}}
 @media (max-width:40rem){.story{width:100%;height:100dvh;max-height:none;border:0;border-radius:0}}
+/* figurines */
+.hello{margin-bottom:1.6rem}.hello h3{margin-bottom:.4rem}
+.stage .pin.salem i{display:none}
+.stage .pin.salem span,.stage .pin.salem.left span{left:0;right:auto;top:2.6rem;transform:translateX(-50%);font-size:.95rem}
+.chapter{max-width:min(26rem,calc(100% - 2.5rem))}.chapter strong{display:block;text-wrap:balance}
+.tale-on .chapter{top:1.6rem;bottom:auto;left:1.25rem;right:1.25rem;max-width:none;text-align:center}.tale-on .chapter strong{font-size:clamp(1.4rem,3vw,2.2rem)}
+@media (max-width:40rem){.stage .chapter{top:1.1rem;bottom:auto;left:1.25rem;right:1.25rem;max-width:none;text-align:center}.stage .chapter strong{font-size:1.5rem}}

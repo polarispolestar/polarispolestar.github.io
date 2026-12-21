@@ -811,12 +811,14 @@ function start() {
   // ---------- the walk ----------
   // One building stands at a time. Next walks down the street and the next one pops up.
   // The last stop shows the whole city, and from then on every building can be opened.
-  // The first three stops are on the globe.
-  const GLOBE = 3;
-  const ORDER = ["psg", "uni", "me", "vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
+  // The first five stops are on the globe. The first two of them are figurines at Salem.
+  const GLOBE = 5;
+  const ORDER = ["home", "story", "psg", "uni", "me", "vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
   const END = ORDER.length - 1;
   // Each stop: the landmark, then the subject
   const TOPICS = {
+    home: ["", "Salem"],
+    story: ["", "How I was drawn to AI"],
     psg: ["", "PSG College of Technology"],
     uni: ["", "Columbia University"],
     me: ["", "About me"],
@@ -934,8 +936,11 @@ function start() {
     panelBody.append(...document.querySelector(`main [data-stop="${id === "me" ? "about" : id === "about" ? "contact" : id}"]`).cloneNode(true).childNodes);
     panel.hidden = true;
     city.classList.add("open");
-    $("topic").textContent = TOPICS[id][1];
-    $("chapter").classList.toggle("on", !calm);
+    if (id === "home" || id === "story") say("");
+    else {
+      say(TOPICS[id][1]);
+      $("chapter").classList.toggle("on", !calm);
+    }
     $("count").textContent = `${i + 1} of ${END + 1}`;
     $("back").disabled = i === 0;
     $("next").textContent = i === END ? "Start again" : "Next";
@@ -944,12 +949,21 @@ function start() {
     if (i < GLOBE) {
       move = null;
       controls.enabled = false;
-      travel("globe", () => globe.to(id, arrive));
+      travel("globe", () => (id === "home" || id === "story" ? globe.show(id, say, arrive) : globe.to(id, arrive)));
     } else if (where === "city") walk();
     else {
       globe.to("dive");
       travel("city", walk);
     }
+  }
+  // The words at the bottom left, with a smaller line under them
+  function say(text, small = "") {
+    const box = $("chapter");
+    box.classList.toggle("on", !!text && !calm);
+    if (!text) return;
+    $("topic").textContent = text;
+    box.querySelector("span").textContent = small;
+    if (small || text.endsWith(".")) box.getAnimations().forEach((a) => a.finish());
   }
   // Fade out, change between the globe and the city, and fade in
   function travel(goal, then) {

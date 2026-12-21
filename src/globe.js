@@ -4,6 +4,7 @@ import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { coast, world, close } from "./land.js";
+import { makePeople } from "./people.js";
 
 const R = 10;
 const RAD = Math.PI / 180;
@@ -126,6 +127,13 @@ export function makeGlobe(city, calm) {
     return { id, el, pos: at(p.lat, p.lon), on: false };
   });
 
+  // ---------- the figurines at Salem ----------
+  const people = makePeople(scene, calm);
+  const SOLO = { home: 1, story: 1 };
+  const TALK = { homeText: 1, storyText: 1 };
+  // The free width and height for the figurines, as shares of the height of the picture
+  const room = () => (SOLO[step] ? { w: (W * 0.94) / H, h: wide() ? 0.62 : 0.5 } : { w: (W * (wide() ? 0.56 : 0.94)) / H, h: wide() ? 0.62 : 0.32 });
+
   // ---------- the camera ----------
   let ratio = 1;
   let W = 1;
@@ -140,18 +148,33 @@ export function makeGlobe(city, calm) {
   const VIEWS = {
     start: () => ({ lat: 11.4, lon: 77.9, d: 13.4, x: 0, y: 0 }),
     name: () => ({ lat: 37, lon: 78.15, d: whole(0.86), x: 0, y: 0 }),
+    home: () => ({ lat: 11.66, lon: 78.15, d: 13.2, x: 0, y: -H * (wide() ? 0.25 : 0.14) }),
+    homeText: () => ({ lat: 11.66, lon: 78.15, d: 13.2, x: side()[0], y: wide() ? -H * 0.2 : H * 0.1 }),
+    story: () => VIEWS.home(),
+    storyText: () => VIEWS.homeText(),
     psg: () => ({ lat: 11.1, lon: 77.6, d: wide() ? 13.2 : 13.8, x: side()[0], y: side()[1] }),
     uni: () => ({ lat: 40.81, lon: -73.96, d: wide() ? 13.6 : 14.4, x: side()[0], y: side()[1] }),
     me: () => ({ lat: 38, lon: 8, d: whole(wide() ? 0.76 : 0.56), x: side()[0], y: wide() ? H * 0.04 : side()[1] }),
     dive: () => ({ lat: 40.81, lon: -73.96, d: 10.5, x: 0, y: 0 }),
   };
-  const SHOWN = { start: ["salem"], name: ["salem"], psg: ["salem", "psg"], uni: ["uni"], me: ["salem", "uni"], dive: [] };
+  const SHOWN = { start: ["salem"], name: ["salem"], home: ["salem"], homeText: ["salem"], story: ["salem"], storyText: ["salem"], psg: ["salem", "psg"], uni: ["uni"], me: ["salem", "uni"], dive: [] };
   let step = "start";
   let now = null;
   let trip = null;
   const drag = { lat: 0, lon: 0 };
 
+  // Show the figurines at Salem, and then move aside for the text
+  function show(id, say, done) {
+    const start = () => people.play(id, say, () => to(id + "Text", done));
+    if (step === "homeText" && id === "story") {
+      to(id);
+      start();
+    } else to(id, start);
+  }
   function to(id, done) {
+    if (!SOLO[id] && !TALK[id]) people.stop();
+    city.classList.toggle("tale-on", id === "story");
+    city.classList.toggle("stage", !!(SOLO[id] || TALK[id]));
     const from = { ...now, lat: now.lat + drag.lat, lon: now.lon + drag.lon };
     drag.lat = drag.lon = 0;
     step = id;
@@ -191,6 +214,8 @@ export function makeGlobe(city, calm) {
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
+    people.frame(dt, camera, pins[0].pos, room());
+
     const zoom = clamp((24 - now.d) / 8, 0, 1);
     fineDots.opacity = 0.85 * zoom;
     underDots.opacity = 0.85 * (1 - zoom);
@@ -227,5 +252,5 @@ export function makeGlobe(city, calm) {
     drag.lat = clamp(drag.lat + dy * k, -30, 30);
   }
   const hide = () => pins.forEach((p) => p.el.classList.remove("on"));
-  return { scene, camera, to, resize, frame, turn, hide };
+  return { scene, camera, to, show, resize, frame, turn, hide };
 }
