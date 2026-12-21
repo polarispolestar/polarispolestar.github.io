@@ -1,4 +1,7 @@
 // A link to #story-name opens that story on top of the page. Back, Escape and Close return to the page.
+// The white papers moved to the blog. Old links still work.
+const moved = ["logic-and-neural-networks", "cleaning-noisy-images", "finding-hidden-groups"].find((n) => location.hash === "#story-" + n);
+if (moved) location.replace(`/blog/${moved}/`);
 let opened = false; // true when the story was opened from this page, so Back can undo it
 
 function sync() {

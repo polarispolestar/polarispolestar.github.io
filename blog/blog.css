@@ -1,0 +1,36 @@
+/* The blog. Colors and buttons come from style.css. */
+nav .name{margin-right:auto;font-size:1.05rem;white-space:nowrap}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* list */
+.blog{padding-top:3.5rem;padding-bottom:5rem;min-height:85vh}
+.blog h1{margin-bottom:.8rem}.blog .lead{color:var(--soft)}
+.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem}
+.post{display:flex;flex-direction:column;padding:1.2rem 1.3rem 1.5rem;background:var(--band);border:1px solid #3a4574;border-radius:8px;color:var(--ink);text-decoration:none;transition:transform .2s,border-color .2s}
+.post:hover{transform:translateY(-6px);border-color:var(--accent)}
+.post svg{width:100%;margin-bottom:.8rem;overflow:visible}
+.post strong{font-size:1.3rem;line-height:1.25;margin-bottom:.4rem;text-wrap:balance}
+.post .hop{animation:hop 3.4s ease-in-out infinite}@keyframes hop{0%,20%{transform:none}35%{transform:translate(39px,-26px)}50%,75%{transform:translate(78px,0)}90%{transform:translate(39px,-26px)}}
+.post .d{transform-box:fill-box;transform-origin:center;animation:beat 2.4s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.6)}}
+.post .p{fill:#c9e6ff;animation:grain 2s steps(3) infinite}@keyframes grain{50%{opacity:.45}}
+.post .n{fill:#ff5fb4;opacity:0;animation:speck 2s steps(2) infinite}@keyframes speck{30%{opacity:.6}60%{opacity:0}}
+/* post */
+.stage{position:relative;height:calc(100svh - 3.4rem);min-height:36rem;overflow:hidden;background:radial-gradient(circle at 50% 45%,#0d1530,#05070f 70%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.words{position:absolute;top:1.8rem;left:0;right:0;padding:0 1.25rem;text-align:center;pointer-events:none}
+.words h2{margin:0 0 .4rem;font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
+.words p{margin:0 auto;max-width:36rem;color:#c6cde6;font-size:1.1rem;line-height:1.45;text-wrap:balance}
+.words .paper{margin-top:.6rem;max-width:40rem;font-size:.98rem;color:var(--soft)}.paper b{color:var(--accent);font-weight:600;margin-right:.35rem}
+.words.in h2{animation:bang .45s cubic-bezier(.2,1.6,.4,1)}.words.in p{animation:rise .5s ease-out}
+@keyframes bang{from{opacity:0;transform:scale(.6)}}
+.deck{position:absolute;left:0;right:0;bottom:1.1rem;display:flex;flex-direction:column;align-items:center;gap:.8rem;pointer-events:none}
+.deck>*{pointer-events:auto}
+.deck .steps{position:static;transform:none}
+.deck .go{min-width:11rem;transition:transform .12s}.deck .go:active{transform:scale(.93)}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;padding:0 1rem}.tools:empty{display:none}
+.tools button{font:inherit;font-size:.98rem;color:var(--ink);background:#10152aee;border:1px solid #3a4574;border-radius:4px;padding:.4rem .95rem;min-height:2.6rem;cursor:pointer}
+.tools button:hover,.tools button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.tools label{display:flex;align-items:center;gap:.7rem;padding:0 .6rem}.tools input{accent-color:var(--accent);width:9rem;height:2.6rem}
+.after{padding-top:2.5rem;padding-bottom:4rem}
+.after .prose{max-width:44rem}.after .prose h2{margin-bottom:.8rem}.after aside{margin-top:2rem}.after .links a+a{margin-left:1rem}
+@media (max-width:40rem){.words{top:1.2rem}.words p{font-size:1rem}.words .paper{font-size:.88rem;margin-top:.45rem}.deck .steps{align-self:stretch;margin:0 .75rem}.deck .go{min-width:9.5rem;padding-left:.8rem;padding-right:.8rem}.tools button{padding:.35rem .7rem}.after .links a+a{display:block;margin:1rem 0 0}}
+@media (prefers-reduced-motion:reduce){.post *,.words.in *{animation:none!important}.post:hover{transform:none}}

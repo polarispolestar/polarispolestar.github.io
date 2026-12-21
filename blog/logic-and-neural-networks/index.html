@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a network follow rules? | Amitha Raj</title>
+<meta name="description" content="Neural networks are good at spotting patterns. Logic is good at clear reasoning. We surveyed the ways to combine them.">
+<meta property="og:title" content="Can a network follow rules? | Amitha Raj">
+<meta property="og:description" content="Neural networks are good at spotting patterns. Logic is good at clear reasoning. We surveyed the ways to combine them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=acb15af4">
+<link rel="stylesheet" href="/blog/blog.css?v=d8235f35">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<a class="name" href="/">Amitha Raj</a><span class="social"><a href="/#research">Research</a><i aria-hidden="true">|</i><a href="/#projects">Projects</a><i aria-hidden="true">|</i><a href="/blog/">Blog</a></span>
+</div></nav>
+<main id="main">
+<h1 class="hide">Can a network follow rules?</h1>
+<div class="stage" id="stage" role="group" aria-label="Interactive post">
+<canvas id="art" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="paper"><b>In the paper</b> <span id="paper"></span></p></div>
+<div class="deck" id="deck"><div class="tools" id="tools"></div>
+<div class="steps"><button type="button" id="back">Back</button><div id="dots"></div><button type="button" class="go" id="next">Next</button></div></div>
+</div>
+<div class="wrap after">
+<div class="prose"><h2>From the paper</h2><p class="sum">Neural networks are good at spotting patterns. Logic is good at clear reasoning. We surveyed the ways to combine them.</p>
+<p>A neural network can recognize a cup in a photo, but it struggles to explain its reasoning. A system built on logical rules can explain every step, but it breaks when the world is messy. Neuro-symbolic AI tries to get the best of both.</p>
+<p>This paper is a survey. We read and compared the work of other researchers, and did not build a new model.</p>
+<h3>The idea</h3>
+<p>There are two main ways to join the parts:</p>
+<ul>
+<li><strong>Loose coupling</strong> keeps them separate. A network turns an image into facts, and a logic system reasons about them. This is easy to follow, but the two parts cannot learn together.</li>
+<li><strong>Tight coupling</strong> builds the rules into the network itself. The whole system can learn at once, but its reasoning is harder to read.</li>
+</ul>
+<p>We grouped the best-known systems by how they do this, and by how they learn their rules.</p>
+<h3>Where it helps</h3>
+<ul>
+<li><strong>Robots:</strong> rules make the plan, and a network controls the movement.</li>
+<li><strong>Questions about images:</strong> the image becomes a map of objects, and the question becomes a small program.</li>
+<li><strong>Finding a path:</strong> rules help an agent avoid danger when it cannot see everything.</li>
+</ul>
+<h3>How they learn the rules</h3>
+<ul><li><strong>With labels:</strong> people mark the right rules or steps, and the system learns from them. This is accurate, but the labels take time and money.</li>
+<li><strong>Without labels:</strong> the system works out rules by watching what happens. This needs less help, but the rules can be incomplete or disagree.</li>
+<li><strong>A mix:</strong> an agent first copies an expert, and logic then corrects it. The survey sees this as a practical middle way.</li></ul>
+<h3>What to keep in mind</h3>
+<p>Most of these systems have only been tested on small, artificial tasks. Larger problems need far more memory and computing. Each group also tests in its own way, so results are hard to compare. A shared set of tests would help the field most.</p></div>
+<aside><h3>About the paper</h3><p><cite>Neuro-Symbolic Planning and Acting in Structured Environments: A Survey of Models and Methods</cite>. White paper, 2025.</p><p>By Amitha Lakshmi Raj and Arun U S.</p><p>The blocks above are an illustration made for this page. The paper is a survey and did not build this system.</p><p class="links"><a class="button" href="/papers/neuro-symbolic.pdf">Read the paper (PDF)</a> <a href="/blog/cleaning-noisy-images/">Next post: Can 16 numbers clean a picture?</a></p></aside>
+</div></main>
+<script src="/blog/blog.js?v=0688e7cb"></script>
+<script src="/blog/logic.js?v=bc3d64df"></script>
+</body>
+</html>

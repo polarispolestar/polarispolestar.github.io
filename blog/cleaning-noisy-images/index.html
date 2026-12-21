@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can 16 numbers clean a picture? | Amitha Raj</title>
+<meta name="description" content="We trained a small network to remove noise from pictures of clothes. It brings back the shapes, but loses fine detail.">
+<meta property="og:title" content="Can 16 numbers clean a picture? | Amitha Raj">
+<meta property="og:description" content="We trained a small network to remove noise from pictures of clothes. It brings back the shapes, but loses fine detail.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=acb15af4">
+<link rel="stylesheet" href="/blog/blog.css?v=d8235f35">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<a class="name" href="/">Amitha Raj</a><span class="social"><a href="/#research">Research</a><i aria-hidden="true">|</i><a href="/#projects">Projects</a><i aria-hidden="true">|</i><a href="/blog/">Blog</a></span>
+</div></nav>
+<main id="main">
+<h1 class="hide">Can 16 numbers clean a picture?</h1>
+<div class="stage" id="stage" role="group" aria-label="Interactive post">
+<canvas id="art" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="paper"><b>In the paper</b> <span id="paper"></span></p></div>
+<div class="deck" id="deck"><div class="tools" id="tools"></div>
+<div class="steps"><button type="button" id="back">Back</button><div id="dots"></div><button type="button" class="go" id="next">Next</button></div></div>
+</div>
+<div class="wrap after">
+<div class="prose"><h2>From the paper</h2><p class="sum">We trained a small network to remove noise from pictures of clothes. It brings back the shapes, but loses fine detail.</p>
+<p>Photos taken in poor light come out grainy. We wanted to see how well a small neural network could clean up images like that.</p>
+<h3>The idea</h3>
+<p>An autoencoder is a network with a narrow middle. It squeezes an image into a short summary, then rebuilds the image from it. Random noise is hard to summarize, so much of it gets left behind.</p>
+<p>We used Fashion MNIST, a public set of small grayscale pictures of clothes. The network first learned to rebuild clean images. Then we added heavy noise and trained it to return the clean version.</p>
+<h3>How we built it</h3>
+<p>The network has two halves. The encoder finds edges and textures, and makes the picture smaller at each step. The decoder does the reverse until the picture is back to 28 by 28 dots.</p>
+<p>It learned in two rounds: first on clean pictures, then on noisy ones. We also tracked the error on pictures kept out of training, to see whether it was only memorizing.</p>
+<h3>What we found</h3>
+<figure><img src="/images/denoising.png" alt="Three rows of clothing pictures. The top row is clean, the middle row is covered in noise, and the bottom row shows the network's cleaned version, which is recognizable but blurry." loading="lazy"><figcaption>Top: the original images. Middle: with noise added. Bottom: cleaned by the network.</figcaption></figure>
+
+<div class="scroll"><table><thead><tr><th scope="col">Measure on noisy test images</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Images rebuilt within our error limit</td><td>95.4%</td></tr><tr><td>Average error per pixel (MSE)</td><td>0.018</td></tr><tr><td>Similarity to the original (SSIM, where 1 is identical)</td><td>0.62</td></tr></tbody></table></div>
+
+<h3>What to keep in mind</h3>
+<p>The first number looks high because we chose the error limit ourselves. The similarity score is a fairer guide: the shapes come back, but patterns and logos are lost. You can see it in the checked shirt. A deeper network could keep more detail.</p></div>
+<aside><h3>About the paper</h3><p><cite>Image Denoising on Fashion MNIST Dataset using Autoencoders</cite>. White paper, 2024. Deep learning course, PSG College of Technology.</p><p>By Amitha Lakshmi Raj and Ruthi Niyenthri S.</p><p>The network above is a much smaller one, trained for this page on simple drawings. The study used a larger convolutional network and real product photos.</p><p class="links"><a class="button" href="/papers/image-denoising.pdf">Read the paper (PDF)</a> <a href="/blog/finding-hidden-groups/">Next post: Which customers belong together?</a></p></aside>
+</div></main>
+<script src="/blog/blog.js?v=0688e7cb"></script>
+<script src="/blog/net.js?v=4b9cf2c6"></script>
+<script src="/blog/denoise.js?v=a6552488"></script>
+</body>
+</html>

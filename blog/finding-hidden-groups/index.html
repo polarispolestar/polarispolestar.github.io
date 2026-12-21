@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which customers belong together? | Amitha Raj</title>
+<meta name="description" content="Some patterns have a cause we cannot measure directly. This is a short guide to the models that look for it.">
+<meta property="og:title" content="Which customers belong together? | Amitha Raj">
+<meta property="og:description" content="Some patterns have a cause we cannot measure directly. This is a short guide to the models that look for it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=acb15af4">
+<link rel="stylesheet" href="/blog/blog.css?v=d8235f35">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<a class="name" href="/">Amitha Raj</a><span class="social"><a href="/#research">Research</a><i aria-hidden="true">|</i><a href="/#projects">Projects</a><i aria-hidden="true">|</i><a href="/blog/">Blog</a></span>
+</div></nav>
+<main id="main">
+<h1 class="hide">Which customers belong together?</h1>
+<div class="stage" id="stage" role="group" aria-label="Interactive post">
+<canvas id="art" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="paper"><b>In the paper</b> <span id="paper"></span></p></div>
+<div class="deck" id="deck"><div class="tools" id="tools"></div>
+<div class="steps"><button type="button" id="back">Back</button><div id="dots"></div><button type="button" class="go" id="next">Next</button></div></div>
+</div>
+<div class="wrap after">
+<div class="prose"><h2>From the paper</h2><p class="sum">Some patterns have a cause we cannot measure directly. This is a short guide to the models that look for it.</p>
+<p>A shop can see what its customers buy. It cannot see why. Some may be loyal, and others may be about to leave. Hidden causes like these are called latent variables.</p>
+<p>This paper is a short report on the models that look for them. It explains known methods and does not include new experiments.</p>
+<h3>The idea</h3>
+<p>A mixture model assumes that the data comes from several hidden groups, all mixed together. The report covers three kinds:</p>
+<ul>
+<li><strong>Finite mixture models</strong> split the data into a set number of groups.</li>
+<li><strong>Latent class analysis</strong> does the same for answers in categories, such as survey responses.</li>
+<li><strong>Factor mixture models</strong> explain many measurements through a few hidden factors.</li>
+</ul>
+<h3>How it works</h3>
+<p>The usual method is called expectation-maximization, or EM. It repeats two steps:</p>
+<ol>
+<li>Guess how likely each data point is to belong to each group.</li>
+<li>Use those guesses to update the description of each group.</li>
+</ol>
+<p>It stops when the answers no longer change much. When the exact calculation is too hard, a faster method called variational inference gives an approximate answer.</p>
+<h3>Two ways to predict with it</h3>
+<ul><li><strong>Group first, then predict.</strong> Find the group a new customer most likely belongs to, then use a simple model made for that group. Loyal customers might be judged by how satisfied they are, and others by how recently they bought something.</li>
+<li><strong>Predict directly.</strong> Let the model give the chance of every outcome at once, without choosing a group.</li></ul>
+<h3>Why it is useful</h3>
+<p>The model gives a probability instead of a single label. A doctor could see a 70% chance of an early stage and a 20% chance of an advanced one, which says more than one fixed answer. In finance, the same idea can help explore the hidden factors behind stock returns.</p></div>
+<aside><h3>About the paper</h3><p><cite>Mixtures of Latent Variable Models</cite>. White paper, 2023.</p><p>By Amitha Lakshmi Raj.</p><p>The customers above are made up for this page. The method is the real one.</p><p class="links"><a class="button" href="/papers/latent-variable-models.pdf">Read the paper (PDF)</a> <a href="/blog/logic-and-neural-networks/">Next post: Can a network follow rules?</a></p></aside>
+</div></main>
+<script src="/blog/blog.js?v=0688e7cb"></script>
+<script src="/blog/groups.js?v=e0c0664a"></script>
+</body>
+</html>
