@@ -193,7 +193,11 @@ const face = (singing) =>
 
 // The shirt from the hem to the neck, as [height, radius], and what is printed on it in the same measures
 const TRUNK = [[-0.15, 0.206], [-0.07, 0.194], [0.02, 0.17], [0.1, 0.143], [0.19, 0.128], [0.3, 0.143], [0.39, 0.158], [0.445, 0.142], [0.485, 0.09], [0.51, 0.05]];
-const trunk = new THREE.CatmullRomCurve3(TRUNK.map(([y, r]) => V(r, y, 0))).getPoints(48);
+// The squash T-shirt hangs straight and stops at the hips
+const TEE = [[-0.05, 0.176], [0.02, 0.174], [0.1, 0.166], [0.19, 0.16], [0.3, 0.161], [0.39, 0.164], [0.445, 0.145], [0.485, 0.09], [0.51, 0.055]];
+const outline = (list) => new THREE.CatmullRomCurve3(list.map(([y, r]) => V(r, y, 0))).getPoints(48);
+const trunk = outline(TRUNK);
+const tee = outline(TEE);
 const both = (pts) => [pts, pts.map(([a, b]) => [-a, b])];
 const neckline = [[-0.052, 0.5], [0.052, 0.5], [0, 0.37]];
 const band = (low, high) => [[-0.5, low], [0.5, low], [0.5, high], [-0.5, high]];
@@ -201,14 +205,16 @@ const PRINTS = {
   me: [["#dc9c6c", [neckline]], ["#5a63a8", both([[0.045, 0.505], [0.075, 0.49], [0.1, 0.42], [0.055, 0.37], [0, 0.365]])], ["#1d2148", [[[-0.003, 0.37], [0.003, 0.37], [0.003, -0.15], [-0.003, -0.15]]]], ["#a5add8", [0.29, 0.19, 0.09, -0.01].map((y) => [[0.012, y], [0.024, y], [0.024, y + 0.012], [0.012, y + 0.012]])]],
   sing: [["#dc9c6c", [neckline]], ["#9477cc", both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]])]],
   read: [["#dc9c6c", [neckline]], ["#d39a58", [...both([[0.05, 0.505], [0.066, 0.5], [0, 0.34], [0, 0.37]]), band(-0.15, -0.115)]]],
-  play: [["#dc9c6c", [neckline]], ["#2b4a94", [...both([[0.05, 0.505], [0.07, 0.5], [0, 0.335], [0, 0.37]]), band(0.17, 0.195)]]],
+  play: [["#2b4a94", [band(0.474, 0.52)]]],
   speak: [["#d3d6de", [[[-0.06, 0.505], [0.06, 0.505], [0, 0.2]]]], ["#dc9c6c", [neckline]], ["#40519a", both([[0.05, 0.505], [0.08, 0.49], [0.1, 0.38], [0.055, 0.28], [0, 0.2]])], ["#141b3c", [[[-0.003, 0.2], [0.003, 0.2], [0.003, -0.15], [-0.003, -0.15]]]]],
   lead: [["#d3d6de", [[[-0.06, 0.505], [0.06, 0.505], [0, 0.22]]]], ["#dc9c6c", [neckline]], ["#2f9a92", both([[0.05, 0.505], [0.08, 0.49], [0.1, 0.39], [0.055, 0.3], [0, 0.22]])], ["#12504c", [[[-0.003, 0.22], [0.003, 0.22], [0.003, -0.15], [-0.003, -0.15]]]], ["#d9a531", [[[0.075, 0.345], [0.1, 0.345], [0.1, 0.32], [0.0875, 0.305], [0.075, 0.32]]]]],
 };
+const cut = (look) => (look === "play" ? tee : trunk);
 const shirtMap = (look) =>
   picture(1024, 512, (x) => {
     x.fillStyle = CLOTHES[look][0];
     x.fillRect(0, 0, 1024, 512);
+    const trunk = cut(look);
     const at = ([a, b]) => {
       let i = 1;
       while (i < trunk.length - 1 && trunk[i].y < b) i++;
@@ -403,9 +409,9 @@ function figure(look, { person = true, long = true } = {}) {
   const cone = (top, low) => new THREE.CylinderGeometry(top, low, 1, seg);
   const tied = look === "play";
 
-  const profile = (person ? trunk : trunk.filter((_, i) => i % 6 === 0)).map((p) => new THREE.Vector2(p.x, p.y));
+  const profile = (person ? cut(look) : trunk.filter((_, i) => i % 6 === 0)).map((p) => new THREE.Vector2(p.x, p.y));
   add(torso, new THREE.LatheGeometry(profile, seg, Math.PI), person ? soft("#ffffff", { map: shirtMap(look), side: THREE.DoubleSide }) : shirt, [0, 0, 0], [1, 1, 0.72]);
-  add(torso, ball, trousers, [0, -0.02, 0], [0.152, 0.1, 0.108]);
+  add(torso, ball, trousers, [0, -0.02, 0], look === "play" ? [0.164, 0.11, 0.118] : [0.152, 0.1, 0.108]);
   add(torso, rod, SKIN, [0, 0.54, 0], [0.046, 0.13, 0.046]);
 
   // The head and the face
@@ -455,7 +461,9 @@ function figure(look, { person = true, long = true } = {}) {
     add(f, ball, look === "play" ? GREY : HAIR, [0, 0, 0.05], [0.05, 0.045, 0.11]);
     return f;
   };
-  const arms = [0, 1].map(() => limb(0.053, 0.043, look === "play" ? 0.031 : 0.036, shirt, look === "play" ? SKIN : shirt, hand()));
+  const arms = [0, 1].map(() => limb(0.053, 0.043, look === "play" ? 0.031 : 0.036, look === "play" ? SKIN : shirt, look === "play" ? SKIN : shirt, hand()));
+  // Short, loose sleeves with a blue edge
+  const sleeves = look === "play" ? [0, 1].map(() => [add(body, ball, shirt, [0, 0, 0], 0.063), add(body, cone(0.069, 0.062), shirt), add(body, cone(0.0715, 0.0705), trousers)]) : [];
   const legs = [0, 1].map(() => limb(0.083, 0.068, 0.058, trousers, trousers, foot()));
 
   let racket = null;
@@ -493,6 +501,13 @@ function figure(look, { person = true, long = true } = {}) {
       arm.joint.position.copy(elbow);
       arm.end.position.copy(wrist);
       arm.end.quaternion.copy(arm.down.quaternion);
+      if (sleeves[i]) {
+        const [cap, sleeve, trim] = sleeves[i];
+        const along = (k) => sh.clone().lerp(elbow, k);
+        cap.position.copy(sh);
+        stretch(sleeve, sh, along(0.6));
+        stretch(trim, along(0.54), along(0.62));
+      }
       const top = on(side * 0.078, -0.03, 0);
       const ankle = p(s[f]);
       const knee = bend(top, ankle, 0.42, 0.42, p(s[k]));
