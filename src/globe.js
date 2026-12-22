@@ -1,4 +1,4 @@
-// The opening: a globe that goes from Salem to Coimbatore to New York, before the walk in the city.
+// The opening: a globe that goes from Coimbatore to New York, before the walk in the city.
 import * as THREE from "three";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
@@ -9,7 +9,6 @@ const R = 10;
 const RAD = Math.PI / 180;
 const at = (lat, lon, r = R) => new THREE.Vector3(Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)).multiplyScalar(r);
 const PLACES = {
-  salem: { name: "Salem, Tamil Nadu", lat: 11.66, lon: 78.15, side: "right" },
   psg: { name: "PSG Tech, Coimbatore", lat: 11.02, lon: 77.0, side: "left" },
   uni: { name: "Columbia, New York", lat: 40.81, lon: -73.96, side: "right" },
 };
@@ -109,7 +108,7 @@ export function makeGlobe(city, renderer, calm) {
     scene.add(line);
     return line;
   };
-  const routes = { psg: route("salem", "psg", 0.004, "#e2b566"), uni: route("psg", "uni", 0.16, "#e2b566") };
+  const routes = { uni: route("psg", "uni", 0.16, "#e2b566") };
 
   // The aeroplane that draws the line from Coimbatore to New York. Its nose points along z and its top along y.
   const plane = new THREE.Group();
@@ -189,7 +188,7 @@ export function makeGlobe(city, renderer, calm) {
     uni: () => ({ lat: 40.81, lon: -73.96, d: wide() ? 13.6 : 14.4, x: side()[0], y: side()[1] }),
     dive: () => ({ lat: 40.81, lon: -73.96, d: 10.5, x: 0, y: 0 }),
   };
-  const SHOWN = { start: ["salem"], name: ["salem"], home: ["salem"], ride: ["psg", "uni"], dive: [] };
+  const SHOWN = { ride: ["psg", "uni"] };
   let step = "start";
   let now = null;
   let trip = null;
@@ -203,7 +202,6 @@ export function makeGlobe(city, renderer, calm) {
     const far = Math.hypot(VIEWS[id]().lat - from.lat, VIEWS[id]().lon - from.lon);
     const time = id === "name" ? 2.6 : id === "dive" ? 1.2 : clamp(1.6 + far / 55, 1.8, 4);
     trip = { t: calm ? 1 : 0, time, from, far, done };
-    routes.psg.userData.want = id === "dive" ? 1 : 0;
     routes.uni.userData.want = id === "dive" ? 1 : 0;
   }
   // The flight from Coimbatore to New York. The scrolling steers the aeroplane.
@@ -215,7 +213,6 @@ export function makeGlobe(city, renderer, calm) {
     drag.lat = drag.lon = 0;
     ride = { k: back ? 1 : 0, want: back ? 1 : 0, from: { ...now }, in: calm ? 1 : 0 };
     step = "ride";
-    routes.psg.userData.want = 1;
   }
   const steer = (k) => ride && (ride.want = k);
   function along(k) {
@@ -284,7 +281,7 @@ export function makeGlobe(city, renderer, calm) {
       v.copy(p.pos);
       const front = v.dot(camera.position) > R * R; // in front of the horizon
       v.project(camera);
-      p.el.classList.toggle("on", front && SHOWN[step].includes(p.id) && !(ride && p.id === (ride.k < 0.3 ? "uni" : "psg")));
+      p.el.classList.toggle("on", front && (SHOWN[step] || []).includes(p.id) && !(ride && p.id === (ride.k < 0.3 ? "uni" : "psg")));
       p.el.style.transform = `translate(${((v.x + 1) / 2) * W}px,${((1 - v.y) / 2) * H}px)`;
     }
     if (trip?.t === 1) {

@@ -190,7 +190,7 @@ nav .wrap{max-width:none;align-items:baseline;justify-content:flex-end;padding-l
 .story:not(.flat) .city{position:sticky;top:3.4rem}
 .intro p{margin:1.6rem auto 0;padding:0 1.5rem;max-width:34rem;text-align:center;text-wrap:balance;font-size:clamp(1.1rem,1.7vw,1.35rem);line-height:1.45;color:#eceffc;text-shadow:0 0 6px #05070f,0 0 12px #05070f,0 0 20px #05070f;transition:opacity .8s}
 .intro h1{margin:0 auto}.loading :is(.intro p,.rail,.hint){opacity:0}
-.hint{position:absolute;left:0;right:0;bottom:4.6rem;margin:0;text-align:center;font-weight:600;color:#fff;text-shadow:0 0 8px #05070f,0 0 8px #05070f;pointer-events:none;transition:opacity .4s}
+.hint{position:absolute;left:0;right:0;bottom:5.4rem;margin:0;text-align:center;font-weight:600;color:#fff;text-shadow:0 0 8px #05070f,0 0 8px #05070f;pointer-events:none;transition:opacity .4s}
 .hint::after{content:"";display:block;width:.8rem;height:.8rem;margin:.15rem auto 0;border:solid var(--accent);border-width:0 3px 3px 0;transform:rotate(45deg);animation:bob 1.6s ease-in-out infinite}
 .open .hint{opacity:0}@keyframes bob{50%{transform:translateY(.4rem) rotate(45deg)}}
 .rail{background:#0b1022e6;border-radius:6px;padding:.1rem 1rem;position:absolute;left:50%;bottom:.8rem;transform:translateX(-50%);display:flex;gap:1rem;width:min(34rem,calc(100% - 2rem));z-index:2;transition:opacity .8s}
@@ -198,10 +198,15 @@ nav .wrap{max-width:none;align-items:baseline;justify-content:flex-end;padding-l
 .rail button::before{content:"";display:block;height:4px;margin-bottom:.45rem;border-radius:2px;background:linear-gradient(var(--accent),var(--accent)) 0/calc(var(--k,0)*100%) 100% no-repeat #3a4574}
 .rail button:hover,.rail [aria-current]{color:var(--ink)}
 .panel{max-height:calc(100% - 7rem)}.panel .then{margin-top:1.1rem}
-.picks{list-style:none;padding:0!important;margin:.7rem 0 0!important}.picks li{padding:0!important;border-top:1px solid var(--line)}
-.picks button{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;width:100%;font:inherit;font-weight:600;text-align:left;color:var(--ink);background:none;border:0;padding:.5rem 0;cursor:pointer}
-.picks span{font-weight:400;font-size:.92rem;color:var(--soft);text-align:right}.picks button:hover{color:var(--accent)}
+.tags{opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}.tags.on{opacity:1;visibility:visible}
+.guide{position:absolute;left:1.5rem;top:1.2rem;margin:0;max-width:14rem;font-weight:600;font-size:1.1rem;color:#fff;text-shadow:0 0 6px #05070f,0 0 10px #05070f;pointer-events:none}
+.tag{position:absolute;left:0;top:0;width:0;height:0}.tag.lit{z-index:1}
+.tag button{position:absolute;left:0;bottom:var(--lift,18px);transform:translateX(calc(-50% + var(--dx,0px)));font:inherit;font-weight:600;font-size:.95rem;line-height:1.3;white-space:nowrap;color:#07101c;background:#eceffc;border:0;border-radius:4px;padding:.25rem .65rem;cursor:pointer;box-shadow:0 2px 10px #05070fb3}
+.tag i{position:absolute;left:-1px;bottom:7px;width:2px;height:calc(var(--lift,18px) - 7px);background:#eceffc;pointer-events:none}
+.tag i::after{content:"";position:absolute;left:-5px;top:100%;border:6px solid transparent;border-top:8px solid #eceffc;border-bottom:0}
+.tag span{display:none}.tag.lit span{display:block;font-weight:400;font-size:.92rem}
+.tag.lit button{background:var(--accent)}.tag.lit i{background:var(--accent)}.tag.lit i::after{border-top-color:var(--accent)}
 .whole{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:.2rem 0 .7rem;cursor:pointer}.whole:hover{text-decoration:underline}
-.flat .rail,.flat .hint{display:none}
+.flat .rail,.flat .hint,.flat .tags{display:none}
 @media (prefers-reduced-motion:reduce){.hint::after,.narrate *{animation:none!important}.narrate .spark{display:none}}
-@media (max-width:40rem){.rail{gap:.5rem;padding:.1rem .7rem;width:calc(100% - 1.5rem)}.rail button{font-size:.88rem}.picks{display:flex;flex-wrap:wrap;gap:.45rem}.picks li{border:0}.picks button{border:1px solid #3a4574;border-radius:4px;padding:.4rem .7rem;font-size:.95rem}.picks span{display:none}.intro p{font-size:1.05rem}}
+@media (max-width:40rem){.rail{gap:.5rem;padding:.1rem .7rem;width:calc(100% - 1.5rem)}.rail button{font-size:.88rem}.tag button{font-size:.8rem;padding:.2rem .45rem}.guide{font-size:1rem;left:0;right:0;top:1rem;max-width:none;text-align:center}.intro p{font-size:1.05rem}}

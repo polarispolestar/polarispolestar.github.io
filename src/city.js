@@ -1,4 +1,4 @@
-// A globe that travels from Salem to New York, and then a small, high-tech New York for the portfolio page.
+// A globe that travels from Coimbatore to New York, and then a small, high-tech New York for the portfolio page.
 // A walk with one building at a time. Each one opens the text with the same data-stop name in index.html.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -869,12 +869,12 @@ function start() {
     const wide = W > 640;
     const v = { to: new THREE.Vector3(), pos: new THREE.Vector3(), fov: 32, shift: new THREE.Vector2(wide ? Math.min(210, W * 0.16) : 0, wide ? 0 : H * 0.21) };
     if (!open) {
-      const d = Math.max(50, 16.5 / (Math.tan(THREE.MathUtils.degToRad(16)) * camera.aspect));
+      const d = Math.max(53, 16.5 / (Math.tan(THREE.MathUtils.degToRad(16)) * camera.aspect));
       v.to.set(0, 2.3, 0);
       v.pos.set(1, 0.78, 1).setLength(d).add(v.to);
       scene.fog.near = d + 15; // phones view the city from further away
       scene.fog.far = d + 90;
-      if (wide) v.shift.x *= 0.62;
+      v.shift.set(0, wide ? -H * 0.05 : 0); // room for the names above the towers
     } else {
       const s = stops[open];
       v.to.set(s.g.position.x, s.height * 0.42, s.g.position.z);
@@ -954,6 +954,7 @@ function start() {
     rail.forEach((b, n) => (n + 1 === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
     leave();
     panel.hidden = true;
+    pins.classList.remove("on");
     if (i === 1 || i === 2) story.show(id, k);
     else story.hide();
     if (i < CITY) {
@@ -975,36 +976,73 @@ function start() {
     panel.hidden = false;
     panel.scrollTop = 0;
   }
-  // The list of all buildings
-  function list() {
-    const h = document.createElement("h3");
-    h.textContent = "Explore my work";
-    const p = document.createElement("p");
-    p.textContent = "Click a building, or pick one here.";
-    const ul = document.createElement("ul");
-    ul.className = "picks";
-    for (const [id, [, name, note]] of Object.entries(TOPICS)) {
-      const li = document.createElement("li");
-      const b = document.createElement("button");
-      const s = document.createElement("span");
-      b.type = "button";
-      b.append(name, " ");
-      s.textContent = note;
-      b.append(s);
-      b.addEventListener("click", () => pickOne(id));
-      li.append(b);
-      ul.append(li);
+  // A name pin with an arrow on every building. Pointing at one, or at its building, shows one line about it.
+  const pins = document.createElement("div");
+  pins.className = "tags";
+  pins.setAttribute("role", "group");
+  pins.setAttribute("aria-label", "Explore my work");
+  const guide = document.createElement("p");
+  guide.className = "guide";
+  guide.textContent = matchMedia("(hover: hover)").matches ? "Explore my work. Click a name or a building." : "Explore my work. Tap a name or a building.";
+  pins.append(guide);
+  const tags = Object.entries(TOPICS).map(([id, [, name, note]]) => {
+    const el = document.createElement("div");
+    const b = document.createElement("button");
+    const more = document.createElement("span");
+    el.className = "tag";
+    b.type = "button";
+    b.append(name, " ");
+    more.textContent = note;
+    b.append(more);
+    el.append(b, document.createElement("i"));
+    b.addEventListener("click", () => pickOne(id));
+    for (const [n, v] of [["pointerenter", id], ["focus", id], ["pointerleave", null], ["blur", null]]) b.addEventListener(n, () => (n !== "focus" || b.matches(":focus-visible")) && (over = v));
+    pins.append(el);
+    return { id, el, b, lift: 0 };
+  });
+  canvas.after(pins);
+  const TOPS = { about: 4.6, shield: 6.2 }; // where the arrow ends, if it is not the full height
+  const spotOf = new THREE.Vector3();
+  function pinUp(dt) {
+    const on = slide === CITY && where === "city" && !open && !move;
+    pins.classList.toggle("on", on);
+    if (!on) return;
+    for (const t of tags) {
+      const s = stops[t.id];
+      spotOf.set(s.g.position.x, TOPS[t.id] ?? s.height + 0.3, s.g.position.z).project(camera);
+      t.at = ((spotOf.x + 1) / 2) * W;
+      t.y = ((1 - spotOf.y) / 2) * H;
+      t.w ||= t.b.offsetWidth;
+      t.x = THREE.MathUtils.clamp(t.at, t.w / 2 + 6, W - t.w / 2 - 6); // names stay on the screen
+      t.el.classList.toggle("lit", over === t.id);
     }
-    fill([h, p, ul]);
+    // The nearest building keeps its name low. A name that would cover another one moves up.
+    const placed = [];
+    for (const t of [...tags].sort((a, b) => b.y - a.y)) {
+      let top = t.y - 18;
+      for (let again = true; again; ) {
+        again = false;
+        for (const p of placed) if (Math.abs(p.x - t.x) < (p.w + t.w) / 2 + 6 && Math.abs(p.top - top) < 36) (top = p.top - 36.5), (again = true);
+      }
+      placed.push({ x: t.x, w: t.w, top });
+      const want = t.y - top;
+      t.lift = t.lift && !calm ? t.lift + (want - t.lift) * Math.min(1, dt * 8) : want;
+      t.el.style.transform = `translate(${t.at.toFixed(1)}px,${t.y.toFixed(1)}px)`;
+      t.el.style.setProperty("--dx", `${(t.x - t.at).toFixed(1)}px`);
+      t.el.style.setProperty("--lift", `${t.lift.toFixed(1)}px`);
+    }
   }
   // Open a building, or go back to the whole city
   function pickOne(id) {
     if (slide !== CITY || where !== "city") return;
+    const last = open;
     open = id;
     point(null);
     leave();
     panel.hidden = true;
     walk();
+    move.last = last;
+    if (calm) pinUp(0);
   }
   // The last picture of one world fades into the next one
   const snap = document.createElement("canvas");
@@ -1057,11 +1095,14 @@ function start() {
     });
   }
   function arrive() {
-    const { focus } = move;
+    const { focus, last } = move;
     settle(move.v);
     move = null;
-    if (!open) list();
-    else {
+    over = null;
+    if (!open) {
+      pinUp(0);
+      if (focus) setTimeout(() => tags.find((t) => t.id === last)?.b.focus({ preventScroll: true }), 80); // once it is visible
+    } else {
       const back = document.createElement("button");
       back.type = "button";
       back.className = "whole";
@@ -1071,8 +1112,8 @@ function start() {
       if (open === "skills") nodes.push(Object.assign(document.createElement("h3"), { textContent: "Skills" }));
       const id = open === "about" ? "contact" : open;
       fill([...nodes, ...document.querySelector(`main [data-stop="${id}"]`).cloneNode(true).childNodes]);
+      panel.focus({ preventScroll: true });
     }
-    if (focus) panel.focus({ preventScroll: true });
   }
   city.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && open) pickOne(null);
@@ -1094,8 +1135,8 @@ function start() {
   function point(id, e) {
     over = id;
     const spot = $("spot");
-    spot.hidden = !id;
-    if (!id) return;
+    spot.hidden = !id || !open;
+    if (spot.hidden) return;
     spot.textContent = `${TOPICS[id][1]} · ${TOPICS[id][0]}`;
     const r = city.getBoundingClientRect();
     const x = Math.min(e.clientX - r.left + 16, W - spot.offsetWidth - 8);
@@ -1176,6 +1217,7 @@ function start() {
       camera.lookAt(controls.target);
       if (move.t === 1) arrive();
     } else controls.update();
+    pinUp(dt);
     composer.render();
     city.dataset.ready = "true";
   });

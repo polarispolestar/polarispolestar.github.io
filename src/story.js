@@ -85,7 +85,7 @@ function eye() {
 // The parts of each slide: a small title, the sentence, more words, the numbers and the drawing
 const SCENES = {
   me: [
-    ["MS Artificial Intelligence, Columbia University", "Hi, I'm Amitha.", "I teach machines to learn, and they teach me patience. I enjoy hard problems, learning fast and building from the ground up.", [["6", "research papers"], ["1st", "prize, Best Paper"], ["4", "internships"]], portrait],
+    ["MS Artificial Intelligence, Columbia University", "Hi, I'm Amitha.", "I teach machines to learn, and they teach me patience. I enjoy hard problems, learning fast and building from the ground up.", [["6", "research papers"], ["4", "internships"]], portrait],
     ["Why AI", "A neural network starts out knowing nothing.", "It guesses, gets it wrong and tries again until it gets better. I like to learn the same way.", [], training],
     ["Why AI", "I want to build AI that people can trust.", "I turn research into models that protect your data, are hard to fool, and are small enough to use.", [], network],
   ],
