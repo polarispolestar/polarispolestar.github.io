@@ -995,21 +995,32 @@ function start() {
     el.className = "tag";
     b.type = "button";
     b.append(name, " ");
+    b.setAttribute("aria-label", `${name}. ${note}`);
     more.textContent = note;
     b.append(more);
     el.append(b, document.createElement("i"));
     b.addEventListener("click", () => pickOne(id));
     for (const [n, v] of [["pointerenter", id], ["focus", id], ["pointerleave", null], ["blur", null]]) b.addEventListener(n, () => (n !== "focus" || b.matches(":focus-visible")) && (over = v));
     pins.append(el);
-    return { id, el, b, lift: 0 };
+    return { id, el, b, name, lift: 0 };
   });
   canvas.after(pins);
   const TOPS = { about: 4.6, shield: 6.2 }; // where the arrow ends, if it is not the full height
+  const SHORT = { "Private recommendation": "Private recs", "Language models": "LLMs" }; // on a phone
+  let small = null;
   const spotOf = new THREE.Vector3();
   function pinUp(dt) {
     const on = slide === CITY && where === "city" && !move?.first;
     pins.classList.toggle("on", on);
     pins.classList.toggle("near", !!open);
+    if (small !== W < 640) {
+      small = W < 640;
+      for (const t of tags) {
+        t.b.firstChild.data = (small && SHORT[t.name]) || t.name;
+        t.w = 0;
+      }
+    }
+    const tall = small ? 25 : 36; // the room one name needs
     if (!on) return;
     const box = open && !panel.hidden ? { l: panel.offsetLeft, t: panel.offsetTop, r: panel.offsetLeft + panel.offsetWidth, b: panel.offsetTop + panel.offsetHeight } : null;
     for (const t of tags) {
@@ -1033,10 +1044,10 @@ function start() {
     // The nearest building keeps its name low. A name that would cover another one moves up.
     const placed = [];
     for (const t of tags.filter((t) => !t.off).sort((a, b) => b.y - a.y)) {
-      let top = t.y - 18;
+      let top = t.y - (small ? 12 : 18);
       for (let again = true; again; ) {
         again = false;
-        for (const p of placed) if (Math.abs(p.x - t.x) < (p.w + t.w) / 2 + 6 && Math.abs(p.top - top) < 36) (top = p.top - 36.5), (again = true);
+        for (const p of placed) if (Math.abs(p.x - t.x) < (p.w + t.w) / 2 + 6 && Math.abs(p.top - top) < tall) (top = p.top - tall - 0.5), (again = true);
       }
       placed.push({ x: t.x, w: t.w, top });
       const want = t.y - top;
