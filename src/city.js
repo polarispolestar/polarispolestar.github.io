@@ -1095,7 +1095,7 @@ function start() {
   renderer.setAnimationLoop((now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (!seen || document.hidden || document.querySelector("dialog[open]")) return;
+    if (!seen || document.hidden) return;
     if (!calm) time += dt;
     picture.scene = where === "globe" ? globe.scene : scene;
     picture.camera = where === "globe" ? globe.camera : camera;

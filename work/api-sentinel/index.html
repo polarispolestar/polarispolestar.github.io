@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catching the update that breaks an app | Amitha Raj</title>
+<meta name="description" content="A small change to a service can break every app that uses it. We built a system that finds those changes and proves them.">
+<meta property="og:title" content="Catching the update that breaks an app | Amitha Raj">
+<meta property="og:description" content="A small change to a service can break every app that uses it. We built a system that finds those changes and proves them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=b03a4b37">
+<link rel="stylesheet" href="/blog/blog.css?v=d601c264">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<a class="name" href="/#city">Amitha Raj</a><span class="social"><a href="/#city">Home</a><i aria-hidden="true">|</i><a href="/#research">Research</a><i aria-hidden="true">|</i><a href="/#projects">Projects</a><i aria-hidden="true">|</i><a href="/blog/">Blog</a></span>
+</div></nav>
+<main id="main">
+<h1 class="hide">Catching the update that breaks an app</h1>
+<div class="stage" id="stage" role="group" aria-label="Interactive project">
+<canvas id="art" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="paper"><b>In the project</b> <span id="paper"></span></p></div>
+<div class="deck" id="deck"><div class="tools" id="tools"></div>
+<div class="steps"><button type="button" id="back">Back</button><div id="dots"></div><button type="button" class="go" id="next">Next</button></div></div>
+</div>
+<div class="wrap after">
+<div class="prose"><h2>Catching the update that breaks an app</h2><p class="sum">A small change to a service can break every app that uses it. We built a system that finds those changes and proves them.</p>
+<p>Apps talk to each other through APIs. If a service quietly stops sending an email address, an app that needs it will fail, even though nothing looks wrong.</p>
+<h3>How it works</h3>
+<p>API Sentinel compares the old and new versions of a service. A language model writes tests for each change, and the system runs them on both versions. If a test passes on the old one and fails on the new one, the break is real.</p>
+<h3>My part</h3>
+<p>I built the memory and the agent:</p>
+<ul>
+<li><strong>Memory</strong> finds similar past changes and shows the model tests that worked.</li>
+<li><strong>Feedback</strong> lets the model fix a test that was wrong about the old version.</li>
+</ul>
+<h3>What we found</h3>
+<div class="scroll"><table><thead><tr><th scope="col">Full system, 16 real breaks</th><th scope="col">Breaks found</th><th scope="col">False alarms</th></tr></thead><tbody><tr><td>Without memory and feedback</td><td>12</td><td>1</td></tr><tr><td>With memory and feedback</td><td>14</td><td>0</td></tr></tbody></table></div></div>
+<aside><h3>About the project</h3><p>Team course project. Columbia University, Fall 2026.</p><p><strong>Technology:</strong> Python, LLM agents, retrieval (RAG), GPT-4.1.</p><p class="links"><a class=button href="https://github.com/akankshadhar2/api-sentinel">View on GitHub</a></p><p><a href="/work/image-recognition/">Next project: Teaching a model to say "I have not seen this before"</a></p></aside>
+</div></main>
+<script src="/blog/blog.js?v=0ee4c697"></script>
+<script src="/work/kit.js?v=ff3c7ac3"></script>
+<script src="/work/sentinel.js?v=14ceaa0c"></script>
+</body>
+</html>

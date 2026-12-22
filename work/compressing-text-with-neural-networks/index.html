@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can neural networks shrink text? | Amitha Raj</title>
+<meta name="description" content="We compared four ways to combine neural networks with classic compression. The best result was also the slowest.">
+<meta property="og:title" content="Can neural networks shrink text? | Amitha Raj">
+<meta property="og:description" content="We compared four ways to combine neural networks with classic compression. The best result was also the slowest.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=b03a4b37">
+<link rel="stylesheet" href="/blog/blog.css?v=d601c264">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<a class="name" href="/#city">Amitha Raj</a><span class="social"><a href="/#city">Home</a><i aria-hidden="true">|</i><a href="/#research">Research</a><i aria-hidden="true">|</i><a href="/#projects">Projects</a><i aria-hidden="true">|</i><a href="/blog/">Blog</a></span>
+</div></nav>
+<main id="main">
+<h1 class="hide">Can neural networks shrink text?</h1>
+<div class="stage" id="stage" role="group" aria-label="Interactive paper">
+<canvas id="art" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="paper"><b>In the paper</b> <span id="paper"></span></p></div>
+<div class="deck" id="deck"><div class="tools" id="tools"></div>
+<div class="steps"><button type="button" id="back">Back</button><div id="dots"></div><button type="button" class="go" id="next">Next</button></div></div>
+</div>
+<div class="wrap after">
+<div class="prose"><h2>Can neural networks shrink text?</h2><p class="sum">We compared four ways to combine neural networks with classic compression. The best result was also the slowest.</p>
+<p>Compression works by spotting patterns. Classic methods count how often each symbol appears. Neural networks can go further and predict what comes next. We tested what happens when the two work together.</p>
+<h3>The idea</h3>
+<p>We compared four combinations on WikiText-2, a set of Wikipedia articles. Two use a network to squeeze the text into a smaller form. The other two use a language model to predict the next symbol, then store only what the prediction missed.</p>
+<h3>What we found</h3>
+<p>Size is the compressed file as a share of the original, so lower is better.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Method</th><th scope="col">Size</th><th scope="col">Bit errors per 1,000</th><th scope="col">Encoding time</th></tr></thead><tbody><tr><td>Autoencoder + Huffman coding</td><td>0.42</td><td>2.1</td><td>1.2 s</td></tr><tr><td>PCA + variational autoencoder</td><td>0.40</td><td>1.8</td><td>1.8 s</td></tr><tr class="best"><td>Transformer + arithmetic coding</td><td>0.35</td><td>0.8</td><td>3.5 s</td></tr><tr><td>Pre-trained model + arithmetic coding</td><td>0.36</td><td>0.9</td><td>2.8 s</td></tr></tbody></table></div>
+
+<p>The Transformer gave the smallest files and the fewest errors. It also took almost three times as long as the simplest method.</p>
+<p>Starting from a pre-trained model came close to the best result in less time, which makes it a sensible middle choice.</p>
+<h3>What to keep in mind</h3>
+<p>The right method depends on the job. An archive can wait for a smaller file. A phone or sensor may prefer the faster method. We used one fairly small English dataset, so other kinds of text may behave differently.</p></div>
+<aside><h3>About the paper</h3><p><cite>HyNeSt: Evaluating Hybrid Neural-Statistical Compression Methods for Large-Scale Text Datasets</cite>. IEEE ICCCNT, 2025.</p><p>By Amitha Lakshmi Raj and Arun U S.</p><p><strong>Technology:</strong> Autoencoders, Transformers, Huffman and arithmetic coding, TensorFlow.</p><p class="links"><a class="button" href="/papers/hynest.pdf">Read the paper (PDF)</a></p><p><a href="/work/what-privacy-costs/">Next paper: What does privacy cost a machine learning model?</a></p></aside>
+</div></main>
+<script src="/blog/blog.js?v=0ee4c697"></script>
+<script src="/work/kit.js?v=ff3c7ac3"></script>
+<script src="/work/compression.js?v=fa55bdb1"></script>
+</body>
+</html>

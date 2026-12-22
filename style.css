@@ -145,19 +145,7 @@ nav .wrap{max-width:none;align-items:baseline;justify-content:flex-end;padding-l
 .social{white-space:nowrap}.social i{font-style:normal;color:#56629a;margin:0 .6rem}
 .rest{margin-top:1.5rem}
 @media (max-width:40rem){nav .wrap{column-gap:1.1rem;padding-left:.8rem;padding-right:.8rem}.social i{margin:0 .3rem}.social a{font-size:.88rem}}
-/* stories */
-.story{width:min(50rem,calc(100% - 2rem));max-width:none;max-height:calc(100dvh - 3rem);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid #3a4574;border-radius:8px}
-.story::backdrop{background:#03050ccc}
-.story[open]{animation:rise .3s ease-out}
-.bar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:.75rem;background:var(--bg);border-bottom:1px solid var(--line)}
-.shut{font:inherit;color:var(--ink);background:var(--band);border:1px solid #3a4574;border-radius:4px;padding:.45rem 1.2rem;min-height:2.75rem;cursor:pointer}
-.shut:hover{border-color:var(--accent);color:var(--accent)}
-.tale{padding:2rem clamp(1.25rem,6vw,3.5rem) 3rem}
-.tale .title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
 .sum{font-size:1.2rem;line-height:1.5;color:var(--soft);margin:0 0 2rem}
-.reading,.reading body{overflow:hidden}
-@media (prefers-reduced-motion:reduce){.story[open]{animation:none}}
-@media (max-width:40rem){.story{width:100%;height:100dvh;max-height:none;border:0;border-radius:0}}
 /* figures on the map */
 .hello{margin-bottom:1.6rem}.hello h3{margin-bottom:.4rem}
 .pin{color:#e2b566}

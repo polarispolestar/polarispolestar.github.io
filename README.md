@@ -6,10 +6,11 @@ It is a single page. There is nothing to install or build, except for the 3D cit
 
 | Path | Contents |
 | --- | --- |
-| `index.html` | All the text, including the stories |
+| `index.html` | The text of the main page |
 | `style.css` | Colors and layout |
 | `intro.js` | The opening, where the name lights up |
-| `stories.js` | Opens a story on top of the page |
+| `stories.js` | Sends old story links to the new pages |
+| `work/` | One interactive page for each paper and project |
 | `blog/` | The blog. `blog.js` runs the steps of a post, and each post has its own script |
 | `blog/train.py` | Trains the small network of the image post and writes `net.js` |
 | `src/` | Source of the globe, the narration (`story.js`) and the 3D city |
@@ -24,10 +25,11 @@ Browsers keep saved copies of the scripts and styles. After editing one, change 
 
 Copy a folder in `blog/` and its script. A script calls `stage()` with a list of steps. Each step has a `title`, a `text` and, if a click should do something, a button name in `act` and a function in `run`. `draw` paints the scene.
 
-## Add a story
+## Add a paper or a project
 
-1. Copy a `<dialog class="story">` block in `index.html` and give it a new `id`, such as `story-my-topic`.
-2. Link to it with `<a href="#story-my-topic">Learn more</a>`.
+1. Copy a folder in `work/` and change its text.
+2. Copy a script in `work/`, such as `agro.js`, and link it at the end of the new page. It calls `show()` with a list of steps, in the same way as a blog post. `work/kit.js` has the drawing helpers.
+3. Add a card in `index.html` that links to `/work/my-topic/`.
 
 ## Change the 3D city
 

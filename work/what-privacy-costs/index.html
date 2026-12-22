@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does privacy cost a machine learning model? | Amitha Raj</title>
+<meta name="description" content="We compared ways to protect the data behind a model, then attacked the models to see how well they held up.">
+<meta property="og:title" content="What does privacy cost a machine learning model? | Amitha Raj">
+<meta property="og:description" content="We compared ways to protect the data behind a model, then attacked the models to see how well they held up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=b03a4b37">
+<link rel="stylesheet" href="/blog/blog.css?v=d601c264">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<a class="name" href="/#city">Amitha Raj</a><span class="social"><a href="/#city">Home</a><i aria-hidden="true">|</i><a href="/#research">Research</a><i aria-hidden="true">|</i><a href="/#projects">Projects</a><i aria-hidden="true">|</i><a href="/blog/">Blog</a></span>
+</div></nav>
+<main id="main">
+<h1 class="hide">What does privacy cost a machine learning model?</h1>
+<div class="stage" id="stage" role="group" aria-label="Interactive paper">
+<canvas id="art" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="paper"><b>In the paper</b> <span id="paper"></span></p></div>
+<div class="deck" id="deck"><div class="tools" id="tools"></div>
+<div class="steps"><button type="button" id="back">Back</button><div id="dots"></div><button type="button" class="go" id="next">Next</button></div></div>
+</div>
+<div class="wrap after">
+<div class="prose"><h2>What does privacy cost a machine learning model?</h2><p class="sum">We compared ways to protect the data behind a model, then attacked the models to see how well they held up.</p>
+<p>Hospitals and banks want to use machine learning on sensitive records. Several methods can protect that data, but protection usually lowers accuracy. We measured how much, and then tested each method under attack.</p>
+<h3>The idea</h3>
+<p>We looked at two kinds of protection:</p>
+<ul>
+<li><strong>Homomorphic encryption</strong> lets a computer work on data while it stays encrypted.</li>
+<li><strong>Differential privacy</strong> adds measured noise, so that no single record can be picked out.</li>
+</ul>
+<p>We then tried three attacks: copying the model through repeated questions, hiding a secret trigger in it, and flooding it with junk data.</p>
+<h3>What we found</h3>
+<div class="scroll"><table><thead><tr><th scope="col">Accuracy</th><th scope="col">Homomorphic encryption</th><th scope="col">Differential privacy</th></tr></thead><tbody><tr><td>Before any attack</td><td>0.82</td><td>0.93</td></tr><tr><td>After a hidden trigger</td><td>0.80</td><td>0.88</td></tr><tr><td>After junk data</td><td>0.74</td><td>0.86</td></tr></tbody></table></div>
+
+<p>Differential privacy kept higher accuracy in every test. Junk data did the most damage to both methods.</p>
+<p>The hidden trigger rarely worked. Checking and cleaning input data is a simple defense that helps with both of these attacks.</p>
+<h3>What to keep in mind</h3>
+<p>The two methods were tested on different amounts of data, so the table is a guide and not a direct contest. The right choice also depends on what you need to protect and from whom.</p></div>
+<aside><h3>About the paper</h3><p><cite>Enhancing the Resilience of Privacy-Preserving Machine Learning using Adversarial Techniques</cite>. IEEE ICDSCNC, 2024.</p><p>By Aaditya Rengarajan, Lohith Senthilkumar, Amitha Lakshmi Raj and Arun U S.</p><p><strong>Technology:</strong> Homomorphic encryption (SEAL), differential privacy (Diffprivlib), PostgreSQL.</p><p class="links"><a class="button" href="/papers/privacy-ml.pdf">Read the paper (PDF)</a> <a href="https://doi.org/10.1109/icdscnc62492.2024.10939481">View on IEEE Xplore</a></p><p><a href="/work/defense-that-knows-when-to-stop/">Next paper: A defense that knows when to stop</a></p></aside>
+</div></main>
+<script src="/blog/blog.js?v=0ee4c697"></script>
+<script src="/work/kit.js?v=ff3c7ac3"></script>
+<script src="/work/privacy.js?v=1b48566d"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good recommendations without collecting everyone's data | Amitha Raj</title>
+<meta name="description" content="Our model learns what people like while their viewing history stays on their own device.">
+<meta property="og:title" content="Good recommendations without collecting everyone's data | Amitha Raj">
+<meta property="og:description" content="Our model learns what people like while their viewing history stays on their own device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=b03a4b37">
+<link rel="stylesheet" href="/blog/blog.css?v=d601c264">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<a class="name" href="/#city">Amitha Raj</a><span class="social"><a href="/#city">Home</a><i aria-hidden="true">|</i><a href="/#research">Research</a><i aria-hidden="true">|</i><a href="/#projects">Projects</a><i aria-hidden="true">|</i><a href="/blog/">Blog</a></span>
+</div></nav>
+<main id="main">
+<h1 class="hide">Good recommendations without collecting everyone's data</h1>
+<div class="stage" id="stage" role="group" aria-label="Interactive paper">
+<canvas id="art" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="paper"><b>In the paper</b> <span id="paper"></span></p></div>
+<div class="deck" id="deck"><div class="tools" id="tools"></div>
+<div class="steps"><button type="button" id="back">Back</button><div id="dots"></div><button type="button" class="go" id="next">Next</button></div></div>
+</div>
+<div class="wrap after">
+<div class="prose"><h2>Good recommendations without collecting everyone's data</h2><p class="sum">Our model learns what people like while their viewing history stays on their own device.</p>
+<p>A recommendation system usually needs a central copy of what everyone watched, bought or rated. That copy is useful, but it is also a privacy risk. We wanted to know whether a system could give good suggestions without it.</p>
+<h3>The idea</h3>
+<p>We combined three things:</p>
+<ul>
+<li><strong>Federated learning.</strong> Each device or group trains on its own data. Only model updates are shared.</li>
+<li><strong>Hypergraphs.</strong> A normal graph links one person to one film. A hypergraph can link many at once, such as every film a person rated highly in the same week.</li>
+<li><strong>Differential privacy.</strong> We add carefully measured noise, so that no single person's data stands out.</li>
+</ul>
+<h3>What we found</h3>
+<p>We tested on MovieLens, a public set of film ratings. A score of 0.5 in the attack column means an attacker does no better than guessing.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Model</th><th scope="col">Ranking quality (NDCG@10)</th><th scope="col">Average attack success</th></tr></thead><tbody><tr><td>Matrix factorization (NMF)</td><td>0.417</td><td>0.664</td></tr><tr><td>PrivFedRec</td><td>0.428</td><td>0.589</td></tr><tr class="best"><td>FedHyperGNN</td><td>0.451</td><td>0.499</td></tr></tbody></table></div>
+
+<p>Our model ranked films better and also leaked less. It needed only 2.9% more communication than the simple baseline.</p>
+<h3>What to keep in mind</h3>
+<p>We used a small dataset: 200 active users and 1,500 films. Real services are far larger, and a production version would also need full cryptographic protection for the shared updates.</p></div>
+<aside><h3>About the paper</h3><p><cite>FedHyperGNN: Temporal Hypergraph Neural Networks for Privacy-Preserving Federated Recommendation Systems</cite>. IEEE NMITCON, 2026.</p><p>By Richard Samuel D, Arun U S and Amitha Lakshmi Raj.</p><p><strong>Technology:</strong> Federated learning, hypergraph neural networks, differential privacy, PyTorch Geometric.</p><p class="links"><a class="button" href="/papers/fedhypergnn.pdf">Read the paper (PDF)</a> <a href="https://doi.org/10.1109/nmitcon70171.2026.11754365">View on IEEE Xplore</a></p><p><a href="/work/selling-in-a-new-country/">Next paper: What should an online seller launch in a new country?</a></p></aside>
+</div></main>
+<script src="/blog/blog.js?v=0ee4c697"></script>
+<script src="/work/kit.js?v=ff3c7ac3"></script>
+<script src="/work/recommend.js?v=bb70a443"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What should an online seller launch in a new country? | Amitha Raj</title>
+<meta name="description" content="We built a small model that uses sales patterns in one country to suggest products for another.">
+<meta property="og:title" content="What should an online seller launch in a new country? | Amitha Raj">
+<meta property="og:description" content="We built a small model that uses sales patterns in one country to suggest products for another.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=b03a4b37">
+<link rel="stylesheet" href="/blog/blog.css?v=d601c264">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<a class="name" href="/#city">Amitha Raj</a><span class="social"><a href="/#city">Home</a><i aria-hidden="true">|</i><a href="/#research">Research</a><i aria-hidden="true">|</i><a href="/#projects">Projects</a><i aria-hidden="true">|</i><a href="/blog/">Blog</a></span>
+</div></nav>
+<main id="main">
+<h1 class="hide">What should an online seller launch in a new country?</h1>
+<div class="stage" id="stage" role="group" aria-label="Interactive paper">
+<canvas id="art" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="paper"><b>In the paper</b> <span id="paper"></span></p></div>
+<div class="deck" id="deck"><div class="tools" id="tools"></div>
+<div class="steps"><button type="button" id="back">Back</button><div id="dots"></div><button type="button" class="go" id="next">Next</button></div></div>
+</div>
+<div class="wrap after">
+<div class="prose"><h2>What should an online seller launch in a new country?</h2><p class="sum">We built a small model that uses sales patterns in one country to suggest products for another.</p>
+<p>Most recommendation systems help shoppers. Sellers have a different question: what should I stock in a market where I have no sales history?</p>
+<h3>The idea</h3>
+<p>CAT-SR is a Transformer, the same family of model behind modern language tools. It learns from purchases in the United States and adapts to the United Kingdom. It also does two things that matter to a seller:</p>
+<ul>
+<li>It scores each product on five business factors, including competitiveness, sales speed and stock health.</li>
+<li>It deliberately favors less obvious products, so the list is not only bestsellers.</li>
+</ul>
+<h3>What we found</h3>
+<p>HR@10 is how often the right product appears in the top ten suggestions.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Model</th><th scope="col">HR@10</th><th scope="col">Parameters</th><th scope="col">Time per user on a CPU</th></tr></thead><tbody><tr><td>CrossGR</td><td>63.0%</td><td>52M</td><td>1,890 ms</td></tr><tr><td>SASRec</td><td>60.8%</td><td>18M</td><td>950 ms</td></tr><tr class="best"><td>CAT-SR</td><td>45.05%</td><td>9.8M</td><td>487 ms</td></tr></tbody></table></div>
+
+<p>Our model was not the most accurate. It was about five times smaller than CrossGR and almost four times faster, so it can run without a graphics card.</p>
+<p>The preference for less obvious products costs a little accuracy. Without it, HR@10 rose to 46.2%, but the suggestions covered 8.4% of the catalog instead of 27.3%.</p>
+<h3>What to keep in mind</h3>
+<p>The data covers electronics in two countries from 2014 to 2018. Shopping habits have changed since then, and we have not tested the model with live sellers.</p></div>
+<aside><h3>About the paper</h3><p><cite>CAT-SR: Cross-Market Attention Transfer for Seller Recommendations</cite>. ICCT-SD, 2026.</p><p>By Sudha Sadasivam G, Richard Samuel D, Arun U S, Mehul Dinesh, Amitha Lakshmi Raj and Haziq M.</p><p><strong>Technology:</strong> Transformer with market-specific attention, multi-task learning.</p><p class="links"><a class="button" href="/papers/cat-sr.pdf">Read the paper (PDF)</a></p><p><a href="/work/models-that-write-prompts/">Next paper: Teaching a model to write its own prompts</a></p></aside>
+</div></main>
+<script src="/blog/blog.js?v=0ee4c697"></script>
+<script src="/work/kit.js?v=ff3c7ac3"></script>
+<script src="/work/seller.js?v=8c403d56"></script>
+</body>
+</html>

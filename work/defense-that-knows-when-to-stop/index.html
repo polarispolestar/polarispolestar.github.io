@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A defense that knows when to stop | Amitha Raj</title>
+<meta name="description" content="Tiny changes to a medical image can fool an AI model. We trained an agent to clean up the image, but only when it needs it.">
+<meta property="og:title" content="A defense that knows when to stop | Amitha Raj">
+<meta property="og:description" content="Tiny changes to a medical image can fool an AI model. We trained an agent to clean up the image, but only when it needs it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4b8f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=b03a4b37">
+<link rel="stylesheet" href="/blog/blog.css?v=d601c264">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+<a class="name" href="/#city">Amitha Raj</a><span class="social"><a href="/#city">Home</a><i aria-hidden="true">|</i><a href="/#research">Research</a><i aria-hidden="true">|</i><a href="/#projects">Projects</a><i aria-hidden="true">|</i><a href="/blog/">Blog</a></span>
+</div></nav>
+<main id="main">
+<h1 class="hide">A defense that knows when to stop</h1>
+<div class="stage" id="stage" role="group" aria-label="Interactive paper">
+<canvas id="art" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="paper"><b>In the paper</b> <span id="paper"></span></p></div>
+<div class="deck" id="deck"><div class="tools" id="tools"></div>
+<div class="steps"><button type="button" id="back">Back</button><div id="dots"></div><button type="button" class="go" id="next">Next</button></div></div>
+</div>
+<div class="wrap after">
+<div class="prose"><h2>A defense that knows when to stop</h2><p class="sum">Tiny changes to a medical image can fool an AI model. We trained an agent to clean up the image, but only when it needs it.</p>
+<p>An attacker can change an image so slightly that a person sees no difference, yet an AI model gives the wrong answer. In medical imaging, that is a serious problem.</p>
+<p>The common fix is to apply the same filter to every image. This has a cost: it can also damage images that were fine.</p>
+<h3>The idea</h3>
+<p>We trained an agent with reinforcement learning, which means learning by trial and reward. For each ultrasound image, the agent chooses a step such as compressing the image or reducing its color depth. It can take up to five steps, or stop at once if the image looks clean.</p>
+<h3>What we found</h3>
+<div class="scroll"><table><thead><tr><th scope="col">Test</th><th scope="col">Best fixed defense</th><th scope="col">Our agent</th></tr></thead><tbody><tr><td>DeepFool attack</td><td>28.97%</td><td>94.00%</td></tr><tr><td>CW attack</td><td>82.70%</td><td>94.60%</td></tr><tr><td>PGD attack</td><td>73.96%</td><td>70.40%</td></tr><tr><td>BIM attack</td><td>73.63%</td><td>66.40%</td></tr></tbody></table></div>
+
+<p>The agent was much stronger against DeepFool and CW, which make very precise changes. It was weaker against PGD and BIM, where a model trained on those attacks still did better.</p>
+<p>It also learned different habits for different attacks. It used compression for the precise ones and lower color depth for the others, and it took fewer than 2.5 steps on average.</p>
+<h3>What to keep in mind</h3>
+<p>We tested one type of image and one classifier, with 500 samples for each attack. This is research, not a tool ready for clinical use.</p></div>
+<aside><h3>About the paper</h3><p><cite>Reinforcement Learning Based Framework for Dynamic Defense in Adversarial Environments</cite>. PSG Research Conclave, 2026. Best Paper, First Prize (Transformative Innovation in Computing).</p><p>By Richard Samuel D, Arun U S, Amitha Lakshmi Raj, Mehul Dinesh and G Sudha Sadasivam.</p><p><strong>Technology:</strong> Reinforcement learning (PPO), EfficientNet, PyTorch, Stable-Baselines3.</p><p class="links"><a class="button" href="/papers/dynamic-defense.pdf">Read the paper (PDF)</a></p><p><a href="/work/private-recommendations/">Next paper: Good recommendations without collecting everyone's data</a></p></aside>
+</div></main>
+<script src="/blog/blog.js?v=0ee4c697"></script>
+<script src="/work/kit.js?v=ff3c7ac3"></script>
+<script src="/work/defense.js?v=22bc7e69"></script>
+</body>
+</html>
