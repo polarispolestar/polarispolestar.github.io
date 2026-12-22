@@ -3,7 +3,25 @@
   let chosen = null;
   let left = 90;
   let level = 0;
-  const CHOICES = [["$110", "That is after one year. SkillGate saves this and asks again later, in a different way."], ["$120", "Close. The second year also grows the first $10. SkillGate saves this and asks again later."], ["$121", "Correct. The site opens for five minutes, and then it locks again."]];
+  let move = 0; // the change in the house price, in %
+  let shown = 0;
+  let api = null;
+  let pick = 0;
+  const usd = (v) => (v < 0 ? "-$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const CHOICES = [["$66,000", "Not quite. The loan does not grow, so the whole $30,000 rise is yours. SkillGate saves this and asks again later."], ["$90,000", "Correct. The site opens for five minutes, and then it locks again."], ["$330,000", "That is the whole house. The bank still has $240,000 of it. SkillGate saves this and asks again later."]];
+  // The real questions for this lesson in the extension
+  const LEVELS = [
+    ["Beginner", "A company has assets of $500 million and debts of $350 million. Its assets rise in value by 10%. What is its equity now?", "$200 million. Assets are now $550 million, and the debt is still $350 million."],
+    ["Elementary", "You buy a $200,000 flat with $50,000 of your own money and a loan for the rest. The price rises 10%. How much does your own money grow?", "40%. The $20,000 gain is all yours, and you put in $50,000."],
+    ["Intermediate", "A company has assets of $800 million and equity of $200 million. Its assets lose 15% of their value. What is its equity now?", "$80 million. Assets fall to $680 million, and the debt is still $600 million."],
+    ["Advanced", "A bank holds $20 of assets for every $1 of equity. What fall in its assets wipes out all of its equity?", "5%. That is $1 out of every $20."],
+    ["Professional", "A firm has $1,000 million of assets and $600 million of debt at 5% interest. Its assets earn 8% a year. Ignoring tax, what is its return on equity?", "12.5%. It earns $80 million, pays $30 million in interest, and keeps $50 million on $400 million of equity."],
+  ];
+  const choose = (s, i) => {
+    pick = i;
+    s.again();
+    s.say(LEVELS[i][1]);
+  };
   const page = (s, x, y, w, h, t) => {
     const { c } = s;
     card(s, x, y, w, h, { r: 10, stroke: "#5a679c", width: 2 });
@@ -42,28 +60,52 @@
       },
     },
     {
-      title: "First, one idea",
-      text: "You have $100. It grows 10% a year. What happens?",
-      act: "Wait a year",
-      after: "The second year grows the whole $110, so it adds $11 and not $10.",
-      paper: "Each lesson has seven short scenes. This page shows one of them.",
-      draw(s, W) {
-        const w = Math.min(130, W / 4);
-        [[100, "Today"], [110, "Year 1"], [121, "Year 2"]].forEach(([v, n], i) => {
-          const x = W / 2 + (i - 1) * Math.min(210, W / 3);
-          const k = i === 0 ? 1 : s.done ? ease(s.since * 1.4 - (i - 1) * 0.9) : 0;
-          const base = i === 0 ? 200 : i === 1 ? 200 : 220;
-          s.text(n, x, 304, { size: 16, color: C.soft });
-          if (k <= 0) return card(s, x - w / 2, 284 - 200, w, 200, { fill: null, stroke: "#3a457488" });
-          card(s, x - w / 2, 284 - base * k, w, base * k, { fill: C.cyan + "bb", stroke: null, r: 4 });
-          if (i) card(s, x - w / 2, 284 - base * k - (v - v / 1.1) * 2 * k, w, (v - v / 1.1) * 2 * k, { fill: C.green, stroke: null, r: 4 });
-          if (k === 1) s.text(`$${v}`, x, 284 - v * 2 - 16, { size: 24, color: i ? C.green : C.white });
-        });
+      title: "First, one idea you can move",
+      text: "You buy a $300,000 house with a $240,000 loan. Drag the price down until nothing is yours.",
+      paper: "All twenty written lessons have a picture like this one, with small missions to complete.",
+      enter(s) {
+        api = s;
+        move = shown = 0;
+      },
+      tools: [{ label: "House price", value: 50, range(v) {
+        const was = move;
+        move = Math.round((v - 50) * 0.4);
+        if (move === was) return;
+        if (move === -20) {
+          api.say("The price fell 20%, and all of your money is gone. The loan did not shrink.");
+          bang(api, board.W / 2, 150, C.red, 30);
+        } else if (was === -20) api.say("Now raise the price by 10%. Your own money grows by 50%.");
+      } }],
+      draw(s, W, dt) {
+        shown = near(shown, move, dt, 12);
+        if (Math.abs(shown - move) < 0.05) shown = move;
+        const wide = W > 600;
+        const w = wide ? 190 : 130;
+        const x = wide ? W / 2 - 230 : 8;
+        const loan = 180;
+        const mine = Math.max(0, 45 + shown * 2.25);
+        const base = 286;
+        const tx = x + w + (wide ? 60 : 28);
+        line(s, x - 8, base - 225, x + w + 8, base - 225, C.soft, 1.5, [6, 5]);
+        card(s, x, base - loan, w, loan, { fill: C.violet + "bb", stroke: null, r: 4 });
+        s.text("Loan", x + w / 2, base - loan / 2 - 10, { size: 17 });
+        s.text("$240,000", x + w / 2, base - loan / 2 + 14, { size: 16, weight: 400 });
+        if (mine > 0.5) {
+          s.glow(C.green);
+          card(s, x, base - loan - mine, w, mine, { fill: C.green, stroke: null, r: 4 });
+          s.flat();
+        }
+        s.text(`House: ${usd(300000 + shown * 3000)}`, x + w / 2, base + 20, { size: 15, color: C.soft });
+        const color = move < 0 ? C.red : C.green;
+        s.text("Yours", tx, 98, { align: "left", size: 18, color: C.soft, weight: 400 });
+        s.text(usd(60000 + shown * 3000), tx, 134, { align: "left", size: wide ? 40 : 30, color });
+        s.text(`House ${move > 0 ? "+" : ""}${move}%`, tx, 184, { align: "left", size: 17, color: C.soft });
+        s.text(`Your money ${move > 0 ? "+" : ""}${move * 5}%`, tx, 210, { align: "left", size: 17, color });
       },
     },
     {
       title: "Then, one question",
-      text: "$100 grows 10% a year. How much do you have after two years?",
+      text: "The same house rises 10%. The loan is still $240,000. How much is yours now?",
       paper: "Every question has a timer. A wrong answer is saved and comes back later.",
       enter() {
         chosen = null;
@@ -72,12 +114,12 @@
       tools: CHOICES.map(([label, say], i) => ({ label, on: () => chosen === i, run(s) {
         chosen = i;
         s.say(say);
-        bang(s, board.W / 2, 140, i === 2 ? C.green : C.red, 34);
+        bang(s, board.W / 2, 140, i === 1 ? C.green : C.red, 34);
       } })),
       draw(s, W, dt) {
         const { c } = s;
         if (chosen === null && !calm) left = Math.max(0, left - dt);
-        const win = chosen === 2;
+        const win = chosen === 1;
         const color = chosen === null ? C.cyan : win ? C.green : C.red;
         c.lineWidth = 13;
         c.strokeStyle = "#1a2140";
@@ -99,8 +141,35 @@
       },
     },
     {
+      title: "From beginner to professional",
+      text: LEVELS[0][1],
+      paper: "Every written lesson has a real question at each of the five levels. That makes 100 questions.",
+      enter: () => (pick = 0),
+      tools: [
+        { label: "Show the answer", run: (s) => s.say(LEVELS[pick][2]) },
+        { label: "Next level", run: (s) => choose(s, (pick + 1) % 5) },
+      ],
+      draw(s, W) {
+        const w = W / 5;
+        LEVELS.forEach(([name], i) => {
+          const h = 84 + i * 40;
+          const on = i === pick;
+          const color = [C.green, C.cyan, C.violet, C.pink, C.amber][i];
+          if (on) s.glow(color, 18);
+          card(s, i * w + 4, 290 - h, w - 8, h, { fill: color + (on ? "66" : "1c"), stroke: on ? color : color + "66", width: on ? 3 : 1.5, r: 5 });
+          s.flat();
+          s.text(i + 1, i * w + w / 2, 290 - h + 28, { size: 26, color: on ? C.white : color });
+          s.text(name, i * w + w / 2, 308, { size: W > 600 ? 17 : 11.5, color: on ? C.white : C.soft });
+        });
+      },
+      tap(s, X, Y) {
+        if (X >= 0 && X < board.W && Y > 0 && Y < H) choose(s, Math.floor(X / (board.W / 5)));
+      },
+      over: (s, X, Y) => X >= 0 && X < board.W && Y > 0 && Y < H,
+    },
+    {
       title: "It keeps you coming back",
-      text: "The next question is a little harder. Every fifth one is a boss.",
+      text: "Your level rises as you improve. Every fifth question is a boss.",
       act: "Answer five in a row",
       after: "You beat the boss. Points, ranks and daily quests keep it fun.",
       paper: "The free tutor runs on your own computer, so your learning stays private. Twenty core lessons are written in full and do not use AI.",
