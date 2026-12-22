@@ -1024,9 +1024,11 @@ function start() {
       const level = box && t.y > box.t && t.y - 60 < box.b;
       if (level && t.at > box.l - 6 && t.at < box.r + 6) t.off = true;
       t.el.classList.toggle("off", t.off);
-      t.x = THREE.MathUtils.clamp(t.at, t.w / 2 + 6, W - t.w / 2 - 6); // names stay on the screen
-      if (level && t.at <= box.l - 6) t.x = Math.min(t.x, box.l - 8 - t.w / 2);
-      t.el.classList.toggle("lit", over === t.id);
+      const lit = over === t.id;
+      t.el.classList.toggle("lit", lit);
+      const wide = lit ? t.b.offsetWidth : t.w; // the line under a name can make it wider
+      t.x = THREE.MathUtils.clamp(t.at, wide / 2 + 6, W - wide / 2 - 6); // names stay on the screen
+      if (level && t.at <= box.l - 6) t.x = Math.min(t.x, box.l - 8 - wide / 2);
     }
     // The nearest building keeps its name low. A name that would cover another one moves up.
     const placed = [];
