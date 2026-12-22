@@ -841,7 +841,10 @@ function start() {
   const track = $("track");
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
-  controls.enablePan = false;
+  // Dragging moves across the city, and the right mouse button turns it
+  controls.screenSpacePanning = false;
+  controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: null, RIGHT: THREE.MOUSE.ROTATE };
+  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
   controls.enableZoom = false; // the mouse wheel keeps scrolling the page
   controls.minPolarAngle = 0.75;
   controls.minAzimuthAngle = Math.PI / 4 - 0.75;
@@ -983,7 +986,7 @@ function start() {
   pins.setAttribute("aria-label", "Explore my work");
   const guide = document.createElement("p");
   guide.className = "guide";
-  guide.textContent = matchMedia("(hover: hover)").matches ? "Explore my work. Click a name or a building." : "Explore my work. Tap a name or a building.";
+  guide.textContent = matchMedia("(hover: hover)").matches ? "Drag to move around. Click a name to explore." : "Swipe sideways to move. Tap a name to explore.";
   pins.append(guide);
   const tags = Object.entries(TOPICS).map(([id, [, name, note]]) => {
     const el = document.createElement("div");
@@ -1004,21 +1007,30 @@ function start() {
   const TOPS = { about: 4.6, shield: 6.2 }; // where the arrow ends, if it is not the full height
   const spotOf = new THREE.Vector3();
   function pinUp(dt) {
-    const on = slide === CITY && where === "city" && !open && !move;
+    const on = slide === CITY && where === "city" && !move?.first;
     pins.classList.toggle("on", on);
+    pins.classList.toggle("near", !!open);
     if (!on) return;
+    const box = open && !panel.hidden ? { l: panel.offsetLeft, t: panel.offsetTop, r: panel.offsetLeft + panel.offsetWidth, b: panel.offsetTop + panel.offsetHeight } : null;
     for (const t of tags) {
       const s = stops[t.id];
       spotOf.set(s.g.position.x, TOPS[t.id] ?? s.height + 0.3, s.g.position.z).project(camera);
       t.at = ((spotOf.x + 1) / 2) * W;
       t.y = ((1 - spotOf.y) / 2) * H;
       t.w ||= t.b.offsetWidth;
+      // In front of a building, only the names of the others on the screen show
+      t.off = t.id === open || spotOf.z > 1 || t.at < -20 || t.at > W + 20 || t.y < 40 || t.y > H - 70;
+      // A name slides out from behind the details, or hides if its arrow is behind them too
+      const level = box && t.y > box.t && t.y - 60 < box.b;
+      if (level && t.at > box.l - 6 && t.at < box.r + 6) t.off = true;
+      t.el.classList.toggle("off", t.off);
       t.x = THREE.MathUtils.clamp(t.at, t.w / 2 + 6, W - t.w / 2 - 6); // names stay on the screen
+      if (level && t.at <= box.l - 6) t.x = Math.min(t.x, box.l - 8 - t.w / 2);
       t.el.classList.toggle("lit", over === t.id);
     }
     // The nearest building keeps its name low. A name that would cover another one moves up.
     const placed = [];
-    for (const t of [...tags].sort((a, b) => b.y - a.y)) {
+    for (const t of tags.filter((t) => !t.off).sort((a, b) => b.y - a.y)) {
       let top = t.y - 18;
       for (let again = true; again; ) {
         again = false;
@@ -1087,7 +1099,7 @@ function start() {
   function walk(first) {
     const v = view();
     const time = first ? 0.6 : THREE.MathUtils.clamp(camera.position.distanceTo(v.pos) / 14, 1.1, 1.8);
-    move = { t: calm ? 1 : 0, time, from: controls.target.clone(), a: camera.position.clone(), f0: camera.fov, s0: shift.clone(), v, focus: !first };
+    move = { t: calm ? 1 : 0, time, from: controls.target.clone(), a: camera.position.clone(), f0: camera.fov, s0: shift.clone(), v, focus: !first, first };
     controls.enabled = false;
     Object.values(stops).forEach((s, n) => {
       if (!s.want) s.wait = calm ? 0 : 0.15 + n * 0.09;
@@ -1108,7 +1120,18 @@ function start() {
       back.className = "whole";
       back.textContent = "← All work";
       back.addEventListener("click", () => pickOne(null));
-      const nodes = [back];
+      const ids = Object.keys(TOPICS);
+      const after = ids[(ids.indexOf(open) + 1) % ids.length];
+      const on = document.createElement("button");
+      on.type = "button";
+      on.className = "whole";
+      on.textContent = `${TOPICS[after][1]} →`;
+      on.setAttribute("aria-label", `Next: ${TOPICS[after][1]}`);
+      on.addEventListener("click", () => pickOne(after));
+      const row = document.createElement("div");
+      row.className = "around";
+      row.append(back, on);
+      const nodes = [row];
       if (open === "skills") nodes.push(Object.assign(document.createElement("h3"), { textContent: "Skills" }));
       const id = open === "about" ? "contact" : open;
       fill([...nodes, ...document.querySelector(`main [data-stop="${id}"]`).cloneNode(true).childNodes]);
@@ -1131,17 +1154,9 @@ function start() {
   let down = null;
   let held = null; // the last place of a pointer that turns the globe
   let over = null;
-  // The landmark's name shows only while the mouse is on the building
-  function point(id, e) {
+  // The name pin of the building under the mouse lights up
+  function point(id) {
     over = id;
-    const spot = $("spot");
-    spot.hidden = !id || !open;
-    if (spot.hidden) return;
-    spot.textContent = `${TOPICS[id][1]} · ${TOPICS[id][0]}`;
-    const r = city.getBoundingClientRect();
-    const x = Math.min(e.clientX - r.left + 16, W - spot.offsetWidth - 8);
-    const y = Math.max(e.clientY - r.top - spot.offsetHeight - 10, 8);
-    spot.style.transform = `translate(${x}px,${y}px)`;
   }
   canvas.addEventListener("pointerdown", (e) => (down = city.classList.contains("loading") ? null : [e.clientX, e.clientY]));
   canvas.addEventListener("pointerup", (e) => {
@@ -1159,7 +1174,7 @@ function start() {
       held = [e.clientX, e.clientY];
     }
     if (e.pointerType !== "mouse") return;
-    point(move || where === "globe" ? null : pick(e), e);
+    point(move || where === "globe" ? null : pick(e));
     canvas.classList.toggle("over", !!over || slide === 0);
   });
   canvas.addEventListener("pointerleave", () => point(null));
@@ -1216,7 +1231,17 @@ function start() {
       camera.setViewOffset(W, H, shift.x, shift.y, W, H);
       camera.lookAt(controls.target);
       if (move.t === 1) arrive();
-    } else controls.update();
+    } else {
+      controls.update();
+      // The drag stops at the edge of the city
+      const t = controls.target;
+      const x = THREE.MathUtils.clamp(t.x, -10, 10) - t.x;
+      const z = THREE.MathUtils.clamp(t.z, -10, 10) - t.z;
+      t.x += x;
+      t.z += z;
+      camera.position.x += x;
+      camera.position.z += z;
+    }
     pinUp(dt);
     composer.render();
     city.dataset.ready = "true";
