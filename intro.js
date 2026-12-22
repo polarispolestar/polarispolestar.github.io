@@ -16,7 +16,8 @@
       return s;
     })
   );
-  if (location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.body.classList.add("story"); // makes room for the scrolling
+  if (location.hash || scrollY > 40 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const letters = [...name.querySelectorAll(".letter")];
   city.classList.add("loading");
@@ -35,8 +36,10 @@
     clearInterval(timer);
     removeEventListener("pointerdown", finish);
     removeEventListener("keydown", finish);
+    removeEventListener("scroll", finish);
     city.classList.remove("loading");
   }
   addEventListener("pointerdown", finish);
   addEventListener("keydown", finish);
+  addEventListener("scroll", finish);
 })();

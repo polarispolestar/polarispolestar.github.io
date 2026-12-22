@@ -8,12 +8,12 @@ It is a single page. There is nothing to install or build, except for the 3D cit
 | --- | --- |
 | `index.html` | The text of the main page |
 | `style.css` | Colors and layout |
-| `intro.js` | The opening, where the name lights up |
+| `intro.js` | The opening, where the name lights up, and the room for the scrolling |
 | `stories.js` | Sends old story links to the new pages |
 | `work/` | One interactive page for each paper and project |
 | `blog/` | The blog. `blog.js` runs the steps of a post, and each post has its own script |
 | `blog/train.py` | Trains the small network of the image post and writes `net.js` |
-| `src/` | Source of the globe, the narration (`story.js`) and the 3D city |
+| `src/` | Source of the globe, the first slides (`story.js`) and the 3D city. `SLIDES` in `city.js` sets the slides and how long each one scrolls |
 | `city.js` | Built version of the globe and the city |
 | `papers/`, `images/` | PDFs and pictures |
 

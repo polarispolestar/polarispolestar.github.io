@@ -4,7 +4,6 @@ import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { coast, close } from "./land.js";
-import { makeStory } from "./story.js";
 
 const R = 10;
 const RAD = Math.PI / 180;
@@ -172,10 +171,6 @@ export function makeGlobe(city, renderer, calm) {
     return { id, el, pos: at(p.lat, p.lon), on: false };
   });
 
-  // ---------- the narration ----------
-  const story = makeStory(city, calm);
-  const TOLD = { home: "salem", mun: "salem", lead: "psg" }; // the stops with a narration, and their place
-
   // ---------- the camera ----------
   let W = 1;
   let H = 1;
@@ -190,50 +185,70 @@ export function makeGlobe(city, renderer, calm) {
     start: () => ({ lat: 11.4, lon: 77.9, d: 13.4, x: 0, y: 0 }),
     name: () => ({ lat: 37, lon: 78.15, d: whole(0.86), x: 0, y: 0 }),
     home: () => ({ lat: 11.66, lon: 78.15, d: wide() ? 13.2 : 13.8, x: side()[0], y: side()[1] }),
-    mun: () => VIEWS.home(),
-    lead: () => VIEWS.psg(),
     psg: () => ({ lat: 11.1, lon: 77.6, d: wide() ? 13.2 : 13.8, x: side()[0], y: side()[1] }),
     uni: () => ({ lat: 40.81, lon: -73.96, d: wide() ? 13.6 : 14.4, x: side()[0], y: side()[1] }),
-    me: () => ({ lat: 38, lon: 8, d: whole(wide() ? 0.76 : 0.56), x: side()[0], y: wide() ? H * 0.04 : side()[1] }),
     dive: () => ({ lat: 40.81, lon: -73.96, d: 10.5, x: 0, y: 0 }),
   };
-  const SHOWN = { start: ["salem"], name: ["salem"], home: ["salem"], mun: ["salem"], lead: ["psg"], psg: ["salem", "psg"], uni: ["uni"], me: ["salem", "uni"], dive: [] };
+  const SHOWN = { start: ["salem"], name: ["salem"], home: ["salem"], ride: ["psg", "uni"], dive: [] };
   let step = "start";
   let now = null;
   let trip = null;
   const drag = { lat: 0, lon: 0 };
 
-  // Go to the place, tell the story, and then show the text
-  function show(id, done) {
-    const same = step in TOLD && TOLD[step] === TOLD[id] && !trip;
-    to(id);
-    trip.tell = () => story.play(id, done);
-    if (same || (id === "lead" && step === "psg")) trip.t = 0.98;
-  }
   function to(id, done) {
-    story.stop();
+    ride = null;
     const from = { ...now, lat: now.lat + drag.lat, lon: now.lon + drag.lon };
     drag.lat = drag.lon = 0;
     step = id;
     const far = Math.hypot(VIEWS[id]().lat - from.lat, VIEWS[id]().lon - from.lon);
-    const flight = id === "uni" && far > 90;
-    const time = flight ? 6 : id === "name" ? 2.6 : id === "dive" ? 1.5 : clamp(1.6 + far / 55, 1.8, 4);
-    trip = { t: calm ? 1 : 0, time, from, far, done, flight };
-    lap = 0;
-    routes.psg.userData.want = id === "psg" || id === "uni" || id === "me" ? 1 : 0;
-    routes.uni.userData.want = id === "uni" || id === "me" || id === "dive" ? 1 : 0;
+    const time = id === "name" ? 2.6 : id === "dive" ? 1.2 : clamp(1.6 + far / 55, 1.8, 4);
+    trip = { t: calm ? 1 : 0, time, from, far, done };
+    routes.psg.userData.want = id === "dive" ? 1 : 0;
+    routes.uni.userData.want = id === "dive" ? 1 : 0;
+  }
+  // The flight from Coimbatore to New York. The scrolling steers the aeroplane.
+  let ride = null;
+  function start() {
+    if (!now) now = VIEWS.start();
+    const back = step === "dive";
+    trip = null;
+    drag.lat = drag.lon = 0;
+    ride = { k: back ? 1 : 0, want: back ? 1 : 0, from: { ...now }, in: calm ? 1 : 0 };
+    step = "ride";
+    routes.psg.userData.want = 1;
+  }
+  const steer = (k) => ride && (ride.want = k);
+  function along(k) {
+    const a = VIEWS.psg();
+    const b = VIEWS.uni();
+    const e = ease(k);
+    const p = {};
+    for (const n of ["lat", "lon", "x", "y"]) p[n] = lerp(a[n], b[n], e);
+    const up = Math.sin(e * Math.PI);
+    p.d = R + Math.exp(lerp(Math.log(a.d - R), Math.log(b.d - R), e));
+    p.d = lerp(p.d, Math.max(p.d, whole(0.7)), up ** 0.8);
+    p.lat += 14 * up;
+    return p;
   }
 
   function resize(w, h) {
     W = w;
     H = h;
     camera.aspect = W / H;
-    if (!trip) now = VIEWS[step]();
+    if (!trip && !ride) now = VIEWS[step]();
   }
 
-  let lap = 0;
   const v = new THREE.Vector3();
   function frame(dt) {
+    if (ride) {
+      const d = (ride.want - ride.k) * (calm ? 1 : 1 - Math.exp(-dt * 7));
+      ride.k += calm ? d : clamp(d, -dt * 0.9, dt * 0.9);
+      ride.in = Math.min(1, ride.in + dt / 1.3);
+      const p = along(ride.k);
+      const e = ease(ride.in);
+      now = {};
+      for (const n of ["lat", "lon", "x", "y", "d"]) now[n] = lerp(ride.from[n], p[n], e);
+    }
     if (trip) {
       trip.t = Math.min(1, trip.t + dt / trip.time);
       const k = ease(trip.t);
@@ -253,37 +268,23 @@ export function makeGlobe(city, renderer, calm) {
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
-    // The story fades in while the camera still moves
-    if (trip?.tell && trip.t >= 0.65) {
-      const { tell } = trip;
-      trip.tell = null;
-      tell();
-    }
-    story.frame(dt);
-
     plane.visible = false;
     for (const line of Object.values(routes)) {
       const u = line.userData;
       const speed = line === routes.uni ? 0.3 : 0.8;
-      if (trip?.flight && line === routes.uni) {
+      if (ride && line === routes.uni) {
         // The aeroplane leaves and lands with the camera
-        u.drawn = clamp((ease(trip.t) - 0.04) / 0.94, 0, 1);
+        u.drawn = clamp((ease(ride.k) - 0.04) / 0.94, 0, 1);
         fly(u.drawn);
       } else u.drawn = calm ? u.want : u.want ? Math.min(1, u.drawn + dt * speed) : Math.max(0, u.drawn - dt * 3);
       line.visible = u.drawn > 0.005;
       line.geometry.instanceCount = Math.max(1, Math.round(120 * u.drawn));
     }
-    if (step === "me" && !trip) {
-      // With the whole journey in view, it keeps flying
-      lap = calm ? 0.42 : (lap + dt / 9) % 1.12;
-      fly(lap);
-    }
     for (const p of pins) {
       v.copy(p.pos);
       const front = v.dot(camera.position) > R * R; // in front of the horizon
       v.project(camera);
-      if (p.id === "salem") p.el.className = p.el.className.replace(/left|right/, step === "me" ? "left" : "right");
-      p.el.classList.toggle("on", front && SHOWN[step].includes(p.id));
+      p.el.classList.toggle("on", front && SHOWN[step].includes(p.id) && !(ride && p.id === (ride.k < 0.3 ? "uni" : "psg")));
       p.el.style.transform = `translate(${((v.x + 1) / 2) * W}px,${((1 - v.y) / 2) * H}px)`;
     }
     if (trip?.t === 1) {
@@ -298,16 +299,6 @@ export function makeGlobe(city, renderer, calm) {
     drag.lon -= dx * k;
     drag.lat = clamp(drag.lat + dy * k, -30, 30);
   }
-  // Next first ends the flight, and then goes from one scene to the next
-  function skip() {
-    if (!TOLD[step]) return false;
-    if (!trip?.tell) return story.skip();
-    trip.t = Math.max(trip.t, 0.65);
-    return true;
-  }
-  const hide = () => {
-    story.stop();
-    pins.forEach((p) => p.el.classList.remove("on"));
-  };
-  return { scene, camera, to, show, skip, resize, frame, turn, hide };
+  const hide = () => pins.forEach((p) => p.el.classList.remove("on"));
+  return { scene, camera, to, ride: start, steer, resize, frame, turn, hide };
 }

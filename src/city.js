@@ -7,6 +7,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { makeGlobe } from "./globe.js";
+import { makeStory } from "./story.js";
 
 const city = document.getElementById("city");
 const canvas = document.getElementById("scene");
@@ -730,15 +731,15 @@ function start() {
     add(p, new THREE.PlaneGeometry(width, 0.48), face, 0, y, 0.135, false);
   };
   const posts = [];
-  for (const [id, [first, second]] of Object.entries(CORNERS)) {
+  for (const [id, [first]] of Object.entries(CORNERS)) {
     const { x, z } = stops[id].g.position;
-    // Two signs across the street for the walk, and one at the building for the view of the whole city
-    for (const [dx, dz, names, far] of [[-5.32, 2.68, first, true], [2.68, -5.32, second, true], [-2.75, 2.75, first, false]]) {
-      const post = group(scene, x + dx, 0, z + dz);
+    {
+      const names = first;
+      const post = group(scene, x - 2.75, 0, z + 2.75);
       cyl(post, 0.06, 0.08, 3.2, mat("#8b95ad", 0.4, 0.7), 0, -0.05, 0, 10);
       hang(post, named(names[1]), 2.35);
       hang(group(post, 0, 0, 0, HALF), named(names[0]), 2.92);
-      post.userData = { size: 0, id, far };
+      post.userData = { size: 0 };
       posts.push(post);
     }
   }
@@ -808,34 +809,36 @@ function start() {
   }
   scene.add(new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(sky, 3)), new THREE.PointsMaterial({ color: "#7d92dd", size: 0.22, transparent: true, opacity: 0.75 })));
 
-  // ---------- the walk ----------
-  // One building stands at a time. Next walks down the street and the next one pops up.
-  // The last stop shows the whole city, and from then on every building can be opened.
-  // The first six stops are on the globe. Three of them have bronze figures on the map.
-  const GLOBE = 6;
-  // These stops are told in scenes, and then the journey goes on. With reduced motion they show their text instead.
-  const SCENES = ["home", "mun", "lead"];
-  const ORDER = ["home", "mun", "psg", "lead", "uni", "me", "vault", "mint", "library", "skills", "market", "shield", "cinema", "work", "about"];
-  const END = ORDER.length - 1;
-  // Each stop: the landmark, then the subject
+  // ---------- the story ----------
+  // The page scrolls through an opening and four slides. The stage stays in place meanwhile, and "size" is how
+  // many screens of scrolling each slide lasts. On the last slide every building can be opened.
+  const SLIDES = [
+    { id: "name", size: 0.5 },
+    { id: "me", size: 0.85, name: "About me" },
+    { id: "lead", size: 1.15, name: "Leading" },
+    { id: "trip", size: 1.25, name: "Journey" },
+    { id: "work", size: 0.8, name: "Work" },
+  ];
+  const CITY = 4;
+  let sum = 0;
+  for (const s of SLIDES) {
+    s.from = sum;
+    sum += s.size;
+  }
+  // Each building: the landmark, the subject and a short result for the list
   const TOPICS = {
-    home: ["", "Hi, I'm Amitha"],
-    mun: ["", "Model United Nations"],
-    psg: ["", "PSG College of Technology"],
-    lead: ["", "Leading at PSG"],
-    uni: ["", "Columbia University"],
-    me: ["", "What I work on"],
-    vault: ["New York Stock Exchange", "Privacy"],
-    mint: ["Times Square", "Language models"],
-    library: ["New York Public Library", "Compression"],
-    skills: ["Empire State Building", "Skills"],
-    market: ["Flatiron Building", "Recommendation"],
-    shield: ["Statue of Liberty", "Security"],
-    cinema: ["Radio City Music Hall", "Private recommendation"],
-    work: ["Guggenheim Museum", "Projects"],
-    about: ["Low Library, Columbia", "Contact"],
+    shield: ["Statue of Liberty", "Security", "Best Paper, First Prize"],
+    work: ["Guggenheim Museum", "Projects", "API Sentinel and three more"],
+    cinema: ["Radio City Music Hall", "Private recommendation", "Learns without collecting data"],
+    market: ["Flatiron Building", "Recommendation", "Five times smaller model"],
+    mint: ["Times Square", "Language models", "Writes its own prompts"],
+    library: ["New York Public Library", "Compression", "Text at 35% of its size"],
+    vault: ["New York Stock Exchange", "Privacy", "What it costs in accuracy"],
+    skills: ["Empire State Building", "Skills", "Statistics to deep learning"],
+    about: ["Low Library, Columbia", "Contact", "Say hello"],
   };
   const $ = (id) => document.getElementById(id);
+  const track = $("track");
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.enablePan = false;
@@ -852,44 +855,35 @@ function start() {
 
   let W = 1;
   let H = 1;
-  let step = -1; // -1 is the opening view
-  let all = false; // true once the whole city is standing
+  let slide = -1; // -1 is before the opening
+  let open = null; // the open building
   let move = null;
   const shift = new THREE.Vector2();
-  const current = () => ORDER[Math.max(GLOBE, step)];
   const globe = makeGlobe(city, renderer, calm);
+  const story = makeStory(city);
   let where = "globe"; // or "city"
   let hop = 0;
-  let opened = false;
 
-  // Where the camera stands for the current step
+  // Where the camera stands in the city: in front of the open building, or far enough to see them all
   function view() {
     const wide = W > 640;
-    const id = current();
-    const s = stops[id];
     const v = { to: new THREE.Vector3(), pos: new THREE.Vector3(), fov: 32, shift: new THREE.Vector2(wide ? Math.min(210, W * 0.16) : 0, wide ? 0 : H * 0.21) };
-    if (all && step === END) {
+    if (!open) {
       const d = Math.max(50, 16.5 / (Math.tan(THREE.MathUtils.degToRad(16)) * camera.aspect));
       v.to.set(0, 2.3, 0);
       v.pos.set(1, 0.78, 1).setLength(d).add(v.to);
       scene.fog.near = d + 15; // phones view the city from further away
       scene.fog.far = d + 90;
       if (wide) v.shift.x *= 0.62;
-    } else if (all) {
-      v.to.set(s.g.position.x, s.height * 0.42, s.g.position.z);
-      const dir = id === "skills" ? [0.42, 0.72, 1] : id === "market" || id === "library" ? [0.5, 0.6, 1] : [1, 0.5, 1];
-      v.pos.set(...dir).setLength((s.height * 1.5 + 13) * (wide ? 1 : 1.55)).add(v.to);
     } else {
-      // Street level
-      const d = wide ? Math.max(13.5, s.height * 1.55) : Math.max(17, s.height * 2.3);
-      v.fov = 50;
-      v.to.set(s.g.position.x, s.height * 0.47, s.g.position.z);
-      v.pos.set(0.7, 0, 1).setLength(d).add(v.to).setY(2.7);
+      const s = stops[open];
+      v.to.set(s.g.position.x, s.height * 0.42, s.g.position.z);
+      const dir = open === "skills" ? [0.42, 0.72, 1] : open === "market" || open === "library" ? [0.5, 0.6, 1] : [1, 0.5, 1];
+      v.pos.set(...dir).setLength((s.height * 1.5 + 13) * (wide ? 1 : 1.55)).add(v.to);
     }
     return v;
   }
-  // On the walk, only the current corner has signs. The whole city shows one sign for each building.
-  const shown = ({ position, userData: u }) => (u.far ? !all && step >= GLOBE && u.id === current() : all) && position.distanceTo(camera.position) > 7;
+  const shown = ({ position }) => position.distanceTo(camera.position) > 7;
   function settle(v) {
     controls.target.copy(v.to);
     camera.position.copy(v.pos);
@@ -903,6 +897,7 @@ function start() {
   function resize() {
     W = city.clientWidth;
     H = city.clientHeight;
+    track.style.height = `${Math.round(H * (1 + sum))}px`;
     const dpr = Math.min(devicePixelRatio || 1, 1.75);
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
@@ -914,53 +909,102 @@ function start() {
     else settle(view());
   }
 
-  const dots = ORDER.map((id, i) => {
+  // The names of the slides at the bottom. They show where you are, and a click goes there.
+  const rail = SLIDES.slice(1).map((s, i) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "dot";
-    b.setAttribute("aria-label", `Stop ${i + 1}: ${TOPICS[id][1]}`);
-    b.addEventListener("click", () => go(i));
-    $("dots").append(b);
+    b.textContent = s.name;
+    b.addEventListener("click", () => jump(i + 1));
+    $("rail").append(b);
     return b;
   });
+  function jump(i) {
+    if (i === slide && open) return pickOne(null);
+    scrollTo({ top: track.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(city).top) + (SLIDES[i].from + SLIDES[i].size * (i === 3 ? 0.04 : 0.25)) * H, behavior: calm ? "auto" : "smooth" });
+  }
 
-  function go(i) {
-    if (i > END) {
-      all = false; // walk again
-      i = 0;
-    }
-    if (i < 0 || i === step) return;
-    step = i;
-    if (i === END) all = true;
-    const id = ORDER[i];
-    const heading = id === "me" || id === "skills" ? `<h3>${TOPICS[id][1]}</h3>` : "";
-    leave();
-    panelBody.innerHTML = heading;
-    point(null);
-    panelBody.append(...document.querySelector(`main [data-stop="${id === "me" ? "about" : id === "about" ? "contact" : id}"]`).cloneNode(true).childNodes);
-    panel.hidden = true;
-    city.classList.add("open");
-    if (SCENES.includes(id)) say("");
-    else say(TOPICS[id][1]);
-    $("count").textContent = `${i + 1} of ${END + 1}`;
-    $("back").disabled = i === 0;
-    $("next").textContent = i === END ? "Start again" : "Next";
-    dots.forEach((d, n) => (n === i ? d.setAttribute("aria-current", "step") : d.removeAttribute("aria-current")));
-
-    if (i < GLOBE) {
-      move = null;
-      controls.enabled = false;
-      travel("globe", () => (SCENES.includes(id) ? globe.show(id, calm ? arrive : () => go(step + 1)) : globe.to(id, arrive)));
-    } else if (where === "city") walk();
-    else {
-      globe.to("dive");
-      travel("city", walk);
+  // How far the page has scrolled through the story, in screens
+  const depth = () => (city.getBoundingClientRect().top - track.getBoundingClientRect().top) / H;
+  let waiting = 0;
+  let next = -1;
+  function read(dt) {
+    const x = depth();
+    let i = SLIDES.length - 1;
+    while (i && x < SLIDES[i].from) i--;
+    const k = THREE.MathUtils.clamp((x - SLIDES[i].from) / SLIDES[i].size, 0, 1);
+    rail.forEach((b, n) => b.style.setProperty("--k", n + 1 < i ? 1 : n + 1 === i ? k.toFixed(3) : 0));
+    // A slide starts when the scrolling rests on it for a moment, so a jump does not play the ones in between
+    if (i !== next) waiting = 0;
+    next = i;
+    waiting += dt;
+    if (i !== slide && (slide < 0 || waiting > 0.12)) turn(i);
+    if (slide === i) {
+      if (i === 2) story.part(k > 0.5 ? 1 : 0);
+      if (i === 3) globe.steer(THREE.MathUtils.clamp((k - 0.12) / 0.66, 0, 1));
     }
   }
-  // The words at the bottom left
-  function say(text) {
-    $("chapter").classList.toggle("on", !!text && !calm);
-    if (text) $("topic").textContent = text;
+
+  function turn(i) {
+    const before = slide;
+    slide = i;
+    open = null;
+    const { id } = SLIDES[i];
+    point(null);
+    city.classList.toggle("open", i > 0);
+    rail.forEach((b, n) => (n + 1 === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+    leave();
+    panel.hidden = true;
+    if (i === 1 || i === 2) story.show(id);
+    else story.hide();
+    if (i < CITY) {
+      move = null;
+      controls.enabled = false;
+      travel("globe", () => {
+        if (i === 0) globe.to("name", before < 0 ? () => renderer.compileAsync(scene, camera) : null); // prepare the city meanwhile
+        else if (i === 3) globe.ride();
+        else globe.to("home");
+      });
+      if (i === 3) fill(document.querySelector('[data-stop="trip"]').cloneNode(true).childNodes);
+    } else {
+      globe.to("dive");
+      travel("city", () => walk(true));
+    }
+  }
+  function fill(nodes) {
+    panelBody.replaceChildren(...nodes);
+    panel.hidden = false;
+    panel.scrollTop = 0;
+  }
+  // The list of all buildings
+  function list() {
+    const h = document.createElement("h3");
+    h.textContent = "Explore my work";
+    const p = document.createElement("p");
+    p.textContent = "Click a building, or pick one here.";
+    const ul = document.createElement("ul");
+    ul.className = "picks";
+    for (const [id, [, name, note]] of Object.entries(TOPICS)) {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      const s = document.createElement("span");
+      b.type = "button";
+      b.append(name, " ");
+      s.textContent = note;
+      b.append(s);
+      b.addEventListener("click", () => pickOne(id));
+      li.append(b);
+      ul.append(li);
+    }
+    fill([h, p, ul]);
+  }
+  // Open a building, or go back to the whole city
+  function pickOne(id) {
+    if (slide !== CITY || where !== "city") return;
+    open = id;
+    point(null);
+    leave();
+    panel.hidden = true;
+    walk();
   }
   // The last picture of one world fades into the next one
   const snap = document.createElement("canvas");
@@ -985,12 +1029,12 @@ function start() {
         globe.hide();
         if (goal === "city") settle(view());
       }
-      then(goal);
+      then();
     };
     if (where === goal || goal === "globe" || calm) return change();
-    hop = setTimeout(change, 1150);
+    hop = setTimeout(change, 900);
   }
-  // The text of the last stop fades out
+  // The text of the last slide fades out
   function leave() {
     if (panel.hidden || calm) return;
     const old = panel.cloneNode(true);
@@ -1002,36 +1046,36 @@ function start() {
     old.scrollTop = panel.scrollTop;
     setTimeout(() => old.remove(), 400);
   }
-  function walk(entered) {
-    const id = current();
-    const first = !!entered;
+  function walk(first) {
     const v = view();
-    const far = camera.position.distanceTo(v.pos);
-    const time = first ? 1 : THREE.MathUtils.clamp(far / 4.2, 1.6, 3);
-    move = { t: calm ? 1 : 0, time, from: controls.target.clone(), a: camera.position.clone(), f0: camera.fov, s0: shift.clone(), v, walk: !all && !first };
+    const time = first ? 0.6 : THREE.MathUtils.clamp(camera.position.distanceTo(v.pos) / 14, 1.1, 1.8);
+    move = { t: calm ? 1 : 0, time, from: controls.target.clone(), a: camera.position.clone(), f0: camera.fov, s0: shift.clone(), v, focus: !first };
     controls.enabled = false;
-    ORDER.slice(GLOBE).forEach((k, n) => {
-      const s = stops[k];
-      const want = all || k === id;
-      if (want && !s.want) s.wait = calm ? 0 : all ? time * 0.35 + n * 0.12 : time * 0.55;
-      if (!want) s.wait = 0;
-      s.want = want;
+    Object.values(stops).forEach((s, n) => {
+      if (!s.want) s.wait = calm ? 0 : 0.15 + n * 0.09;
+      s.want = true;
     });
   }
   function arrive() {
-    if (move) settle(move.v);
+    const { focus } = move;
+    settle(move.v);
     move = null;
-    $("chapter").classList.remove("on");
-    panel.hidden = false;
-    panel.scrollTop = 0;
-    if (!city.contains(document.activeElement)) panel.focus({ preventScroll: true });
+    if (!open) list();
+    else {
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "whole";
+      back.textContent = "← All work";
+      back.addEventListener("click", () => pickOne(null));
+      const nodes = [back];
+      if (open === "skills") nodes.push(Object.assign(document.createElement("h3"), { textContent: "Skills" }));
+      const id = open === "about" ? "contact" : open;
+      fill([...nodes, ...document.querySelector(`main [data-stop="${id}"]`).cloneNode(true).childNodes]);
+    }
+    if (focus) panel.focus({ preventScroll: true });
   }
-  $("back").disabled = true;
-  $("next").addEventListener("click", () => globe.skip() || go(step + 1));
-  $("back").addEventListener("click", () => go(step - 1));
   city.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" && step < END) globe.skip() || go(step + 1);
-    if (e.key === "ArrowLeft") go(step - 1);
+    if (e.key === "Escape" && open) pickOne(null);
   });
 
   const ray = new THREE.Raycaster();
@@ -1052,7 +1096,7 @@ function start() {
     const spot = $("spot");
     spot.hidden = !id;
     if (!id) return;
-    spot.textContent = TOPICS[id][0];
+    spot.textContent = `${TOPICS[id][1]} · ${TOPICS[id][0]}`;
     const r = city.getBoundingClientRect();
     const x = Math.min(e.clientX - r.left + 16, W - spot.offsetWidth - 8);
     const y = Math.max(e.clientY - r.top - spot.offsetHeight - 10, 8);
@@ -1061,12 +1105,10 @@ function start() {
   canvas.addEventListener("pointerdown", (e) => (down = city.classList.contains("loading") ? null : [e.clientX, e.clientY]));
   canvas.addEventListener("pointerup", (e) => {
     if (move || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
-    if (step < 0) return go(0); // the name is on screen: a click starts the journey
+    if (slide === 0) return jump(1); // the name is on screen: a click starts the story
     if (where === "globe") return;
     const id = pick(e);
-    if (!id) return;
-    if (all) go(ORDER.indexOf(id));
-    else go(step + 1); // a click on the building walks on
+    if (id && id !== open) pickOne(id);
   });
   canvas.addEventListener("pointerdown", (e) => (held = where === "globe" ? [e.clientX, e.clientY] : null));
   for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => (held = null));
@@ -1077,7 +1119,7 @@ function start() {
     }
     if (e.pointerType !== "mouse") return;
     point(move || where === "globe" ? null : pick(e), e);
-    canvas.classList.toggle("over", !!over || step < 0);
+    canvas.classList.toggle("over", !!over || slide === 0);
   });
   canvas.addEventListener("pointerleave", () => point(null));
 
@@ -1097,13 +1139,10 @@ function start() {
     last = now;
     if (!seen || document.hidden) return;
     if (!calm) time += dt;
+    if (!city.classList.contains("loading")) read(dt);
     picture.scene = where === "globe" ? globe.scene : scene;
     picture.camera = where === "globe" ? globe.camera : camera;
     if (where === "globe") {
-      if (!opened && !city.classList.contains("loading")) {
-        opened = true;
-        if (step < 0) globe.to("name", () => renderer.compileAsync(scene, camera)); // prepare the city meanwhile
-      }
       globe.frame(dt);
       composer.render();
       city.dataset.ready = "true";
@@ -1116,7 +1155,7 @@ function start() {
       const k = s.want ? spring(s.pop) : s.pop * s.pop;
       s.g.visible = k > 0.01;
       s.g.scale.set(0.7 + 0.3 * k, Math.max(0.01, k), 0.7 + 0.3 * k);
-      s.lift += ((id === over || (step >= GLOBE && step < END && id === current()) ? 1 : 0) - s.lift) * Math.min(1, dt * 9);
+      s.lift += ((id === over || id === open ? 1 : 0) - s.lift) * Math.min(1, dt * 9);
       s.ring.material.opacity = s.lift;
     }
     for (const p of posts) {
@@ -1131,7 +1170,6 @@ function start() {
       const k = ease(move.t);
       controls.target.lerpVectors(move.from, v.to, ease(Math.min(1, move.t * 1.35))); // look ahead, then arrive
       camera.position.lerpVectors(move.a, v.pos, k);
-      if (move.walk) camera.position.y += Math.sin(move.t * move.time * 9) * 0.06 * Math.sin(move.t * Math.PI); // footsteps
       camera.fov = THREE.MathUtils.lerp(move.f0, v.fov, k);
       shift.lerpVectors(move.s0, v.shift, k);
       camera.setViewOffset(W, H, shift.x, shift.y, W, H);
