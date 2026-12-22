@@ -36,6 +36,32 @@ function portrait() {
   return `<clipPath id="face"><circle cx="240" cy="204" r="132"/></clipPath><image class="in" ${late(0.1)} href="/images/amitha.png" x="108" y="72" width="264" height="264" clip-path="url(#face)"/>${draw("M240 52A152 152 0 1 1 239.9 52", C.gold, 0.3, 3)}`;
 }
 
+// Training: the error is high and noisy at first, and then it falls
+function training() {
+  const [x0, y0] = [62, 340];
+  const point = (i) => {
+    const k = i / 60;
+    const noise = (Math.sin(i * 2.3) + Math.sin(i * 5.1 + 1)) * 17 * Math.exp(-k * 2.6);
+    return [x0 + 12 + k * 350, y0 - 22 - 232 * Math.exp(-k * 4.2) - noise];
+  };
+  const line = Array.from({ length: 61 }, (_, i) => point(i).map(n1).join(" ")).join("L");
+  const [ex, ey] = point(60);
+  const label = (x, y, d, text, more = "") => `<text class="in" ${late(d)} x="${x}" y="${y}" fill="#b9c2dd" font-size="19" ${more}>${text}</text>`;
+  return `<path class="in" ${late(2.8)} d="M${line}V${y0}H${x0 + 12}Z" fill="${C.deep}"/>${draw(`M${x0} 60V${y0}H436`, "#5a6cab", 0.1, 2.5)}<path class="draw" style="--d:.7s;animation-duration:3.2s" pathLength="1" d="M${line}" fill="none" stroke="${C.gold}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>${dot(ex, ey, 9, C.pink, 3.7)}${label(x0, 44, 0.4, "Mistakes")}${label(436, y0 + 28, 0.4, "Practice", 'text-anchor="end"')}`;
+}
+
+// A small neural network
+function network() {
+  const layers = [4, 6, 6, 3].map((n, j) => Array.from({ length: n }, (_, i) => [84 + j * 104, 204 + (i - (n - 1) / 2) * 54]));
+  let lines = "";
+  let sparks = "";
+  for (let j = 0; j < 3; j++) layers[j].forEach(([x, y], a) => layers[j + 1].forEach(([p, q], b) => {
+    lines += draw(`M${x} ${n1(y)}L${p} ${n1(q)}`, "#4a5c98", 0.3 + j * 0.35, 1.2);
+    if ((a * 3 + b + j) % 5 === 0) sparks += `<circle class="spark" r="3" fill="${C.ivory}" style="offset-path:path('M${x} ${n1(y)}L${p} ${n1(q)}');animation-delay:${1.4 + j * 0.5 + (a % 3) * 0.2}s"/>`;
+  }));
+  return lines + sparks + layers.map((row, j) => row.map(([x, y], i) => dot(x, y, 12, [C.gold, C.blue, C.blue, C.pink][j], 0.1 + j * 0.35 + i * 0.05)).join("")).join("");
+}
+
 // The Eye: forty people in seven teams stand in the shape of an eye, and it looks around
 function eye() {
   const colors = [C.gold, C.blue, C.pink, C.green, C.ivory, "#a58bea", "#e8875a"];
@@ -56,10 +82,17 @@ function eye() {
   return `${crowd}<g class="look"><circle class="pop" ${late(0.2)} cx="240" cy="204" r="42" fill="${C.mid}"/><circle class="pop" ${late(0.4)} cx="240" cy="204" r="28" fill="${C.gold}"/><path class="in" ${late(0.8)} d="M231 202v-5a9 9 0 0 1 18 0v5M228 202h24v15h-24z" fill="none" stroke="${C.dark}" stroke-width="3.500" stroke-linejoin="round"/></g>`;
 }
 
-// Each slide: a small title, the sentence, more words, the numbers and one or two drawings
+// The parts of each slide: a small title, the sentence, more words, the numbers and the drawing
 const SCENES = {
-  me: ["Master's student, Columbia University", "Hi, I'm Amitha.", "I teach machines to learn, and they teach me patience. I enjoy hard problems, learning fast and building from the ground up.", [["6", "research papers"], ["1st", "prize, Best Paper"], ["4", "internships"]], [portrait]],
-  lead: ["Leading people", "I learned to chair a room full of opinions.", "I trained students for Model United Nations and was Secretary General of VVMUN 2022. At PSG, I co‑directed The Eye, the cybersecurity club.", [["40+", "conferences"], ["2,000+", "students trained"], ["40", "people in The Eye"]], [assembly, eye]],
+  me: [
+    ["MS Artificial Intelligence, Columbia University", "Hi, I'm Amitha.", "I teach machines to learn, and they teach me patience. I enjoy hard problems, learning fast and building from the ground up.", [["6", "research papers"], ["1st", "prize, Best Paper"], ["4", "internships"]], portrait],
+    ["Why AI", "A neural network starts out knowing nothing.", "It guesses, gets it wrong and tries again until it gets better. I like to learn the same way.", [], training],
+    ["Why AI", "I want to build AI that people can trust.", "I turn research into models that protect your data, are hard to fool, and are small enough to use.", [], network],
+  ],
+  lead: [
+    ["Model United Nations", "I learned to chair a room full of opinions.", "I chaired UNGA, UNHRC and UNSC committees, and was Secretary General of VVMUN 2022.", [["40+", "conferences"], ["2,000+", "students trained"], ["250", "delegates led"]], assembly],
+    ["Cybersecurity club", "At PSG, I co‑directed The Eye.", "We ran four events and a three-day workshop on decryption and capture the flag.", [["7", "teams"], ["40", "people"], ["250", "workshop participants"]], eye],
+  ],
 };
 
 export function makeStory(city) {
@@ -68,8 +101,8 @@ export function makeStory(city) {
   box.setAttribute("aria-live", "polite");
   city.querySelector("canvas").after(box);
   const layers = {}; // the drawing and the words on screen
-  let scene = null;
-  let shown = null; // the drawing
+  let parts = [];
+  let now = null;
   // The new layer fades in while the old one fades out
   function swap(name, html) {
     const old = layers[name];
@@ -83,20 +116,20 @@ export function makeStory(city) {
     layer.innerHTML = html;
     box.append(layer);
   }
-  // Show one of the drawings of this slide
-  function part(i) {
-    const picture = scene[4][i];
-    if (!picture || picture === shown) return;
-    shown = picture;
+  // The scrolling picks the part: 0 is the start of the slide and 1 its end
+  function part(k) {
+    const next = parts[Math.min(parts.length - 1, Math.floor(k * parts.length))];
+    if (next === now) return;
+    now = next;
+    const [topic, line, small, numbers, picture] = now;
     swap("art", `<svg viewBox="0 0 480 400">${picture()}</svg>`);
-  }
-  function show(id) {
-    scene = SCENES[id];
-    const [topic, line, small, numbers] = scene;
     const figures = numbers.map(([n, what]) => `<div><dt>${n}</dt><dd>${what}</dd></div>`).join("");
     swap("words", `<p class="topic">${topic}</p><p class="line">${line}</p><p class="small">${small}</p><dl>${figures}</dl>`);
-    shown = null;
-    part(0);
+  }
+  function show(id, k) {
+    parts = SCENES[id];
+    now = null;
+    part(k);
     box.classList.add("on");
   }
   const hide = () => box.classList.remove("on");

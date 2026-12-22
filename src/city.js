@@ -814,8 +814,8 @@ function start() {
   // many screens of scrolling each slide lasts. On the last slide every building can be opened.
   const SLIDES = [
     { id: "name", size: 0.5 },
-    { id: "me", size: 0.85, name: "About me" },
-    { id: "lead", size: 1.15, name: "Leading" },
+    { id: "me", size: 1.8, name: "About me" },
+    { id: "lead", size: 1.5, name: "Leading" },
     { id: "trip", size: 1.25, name: "Journey" },
     { id: "work", size: 0.8, name: "Work" },
   ];
@@ -920,7 +920,7 @@ function start() {
   });
   function jump(i) {
     if (i === slide && open) return pickOne(null);
-    scrollTo({ top: track.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(city).top) + (SLIDES[i].from + SLIDES[i].size * (i === 3 ? 0.04 : 0.25)) * H, behavior: calm ? "auto" : "smooth" });
+    scrollTo({ top: track.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(city).top) + (SLIDES[i].from + SLIDES[i].size * (i === 3 ? 0.04 : i === 4 ? 0.25 : 0.12)) * H, behavior: calm ? "auto" : "smooth" });
   }
 
   // How far the page has scrolled through the story, in screens
@@ -937,14 +937,14 @@ function start() {
     if (i !== next) waiting = 0;
     next = i;
     waiting += dt;
-    if (i !== slide && (slide < 0 || waiting > 0.12)) turn(i);
+    if (i !== slide && (slide < 0 || waiting > 0.12)) turn(i, k);
     if (slide === i) {
-      if (i === 2) story.part(k > 0.5 ? 1 : 0);
+      if (i === 1 || i === 2) story.part(k);
       if (i === 3) globe.steer(THREE.MathUtils.clamp((k - 0.12) / 0.66, 0, 1));
     }
   }
 
-  function turn(i) {
+  function turn(i, k) {
     const before = slide;
     slide = i;
     open = null;
@@ -954,7 +954,7 @@ function start() {
     rail.forEach((b, n) => (n + 1 === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
     leave();
     panel.hidden = true;
-    if (i === 1 || i === 2) story.show(id);
+    if (i === 1 || i === 2) story.show(id, k);
     else story.hide();
     if (i < CITY) {
       move = null;
